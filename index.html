@@ -249,11 +249,9 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «Наезд»: лоскуты и упаковка крупнее от одной точки — низа пачки (data-zo); швы не расходятся.
-   (от точки схода увеличивать нельзя: границы лоскутов — лучи из неё, форма не меняется) */
-.card .pg{transition:transform 1s var(--ease-out)}
-.card.va:hover .pg{transform:scale(1.2)}
-.card.va:hover .pak{transform:scale(1.1)}
+/* ховер, вариант А «За курсором»: точка схода лоскутов плавно идёт за курсором, треугольники перестраиваются
+   в его сторону и чуть раскрываются (скрипт); упаковка крупнее */
+.card.va:hover .pak{transform:scale(1.08)}
 /* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
 .card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
@@ -346,7 +344,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </div>
 
 <div class="sep"></div>
-<div class="lbl"><h3>С чистым сердцем</h3></div>
+<div class="lbl"><h3>Блок 2. С чистым сердцем</h3></div>
 <div class="stage s2" id="s2">
 
 <!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
@@ -396,13 +394,13 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 <div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А</span></div>
 <div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б</span></div>
 <div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
-     data-geo="467,575,163,288,393" data-zo="450" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
+     data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
     <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
     <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
 </div>
 <div class="card c vb rv lg" style="left:1020px;top:76px;width:467px;height:575px;--d:.2s"
-     data-geo="467,575,163,288,393" data-zo="450" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
+     data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
     <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
     <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
@@ -577,6 +575,7 @@ Promise.race([ready, timeout]).then(() => {
 let heroVisible = true;
 new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; dots.forEach(d => d.classList.toggle('paused', !heroVisible)); }, { threshold: .25 }).observe(hero);
 
+const cardFollow = [];   // покадровые обработчики карточек (вариант А)
 /* ---------- карточки новинок: лоскуты из данных ----------
    geo: w,h, e — где верхняя граница боковых треугольников встречает край, v — точка схода по y, b — нижняя граница */
 $$('.card').forEach((c, i) => {
@@ -587,18 +586,35 @@ $$('.card').forEach((c, i) => {
   $('.bg', c).innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
     <linearGradient id="ct${i}" x1="0" y1="0" x2="0" y2="${v}" gradientUnits="userSpaceOnUse"><stop stop-color="${top[0]}"/><stop offset="1" stop-color="${top[1]}"/></linearGradient>
     <linearGradient id="cs${i}" x1="0" y1="${e}" x2="0" y2="${b}" gradientUnits="userSpaceOnUse"><stop stop-color="${side[0]}"/><stop offset="1" stop-color="${side[1]}"/></linearGradient></defs>
-    <g class="pg" style="transform-origin:${m}px ${c.dataset.zo}px"><path class="pt p-t" fill="url(#ct${i})"/><path class="pt p-l" fill="url(#cs${i})"/><path class="pt p-r" fill="url(#cs${i})"/></g>
+    <g class="pg"><path class="pt p-t" fill="url(#ct${i})"/><path class="pt p-l" fill="url(#cs${i})"/><path class="pt p-r" fill="url(#cs${i})"/></g>
   </svg>`;
   // лоскуты продлены за край на 40 px по тем же прямым — при движении край не открывается
-  const o = { e, b }, B = 40;
+  // vx, vy — точка схода (в покое — по центру карточки на высоте v)
+  const o = { e, b, vx: m, vy: v }, B = 40;
   const pT = $('.p-t', c), pL = $('.p-l', c), pR = $('.p-r', c);
   const draw = () => {
-    const yT = o.e - B * (v - o.e) / m, yB = o.b + B * (o.b - v) / m;
-    pT.setAttribute('d', `M${-B} ${-B}H${w + B}V${yT}L${m} ${v}L${-B} ${yT}Z`);
-    pL.setAttribute('d', `M${-B} ${yT}L${m} ${v}L${-B} ${yB}Z`);
-    pR.setAttribute('d', `M${w + B} ${yT}L${m} ${v}L${w + B} ${yB}Z`);
+    const { vx, vy } = o, kl = B / vx, kr = B / (w - vx);
+    const tl = o.e - (vy - o.e) * kl, tr = o.e - (vy - o.e) * kr;   // верхние границы на краях, продлённые за край
+    const bl = o.b + (o.b - vy) * kl, br = o.b + (o.b - vy) * kr;   // нижние
+    pT.setAttribute('d', `M${-B} ${-B}H${w + B}V${tr}L${vx} ${vy}L${-B} ${tl}Z`);
+    pL.setAttribute('d', `M${-B} ${tl}L${vx} ${vy}L${-B} ${bl}Z`);
+    pR.setAttribute('d', `M${w + B} ${tr}L${vx} ${vy}L${w + B} ${br}Z`);
   };
   draw();
+  if (c.classList.contains('va') && !RM) {
+    // цель: точка схода смещается к курсору на 60 % пути, края раскрываются на 40 px; в покое — макет
+    const tgt = { e, b, vx: m, vy: v };
+    c.addEventListener('pointermove', ev => {
+      const r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * w, py = (ev.clientY - r.top) / r.height * h;
+      Object.assign(tgt, { e: e - 40, b: b + 40, vx: m + (px - m) * .6, vy: v + (py - v) * .6 });
+    });
+    c.addEventListener('pointerleave', () => Object.assign(tgt, { e, b, vx: m, vy: v }));
+    cardFollow.push(() => {
+      let moved = false;
+      for (const k in tgt) { const d = tgt[k] - o[k]; if (Math.abs(d) > .02) { o[k] += d * .09; moved = true; } }
+      if (moved) draw();
+    });
+  }
   if (c.classList.contains('vb') && !RM) {
     // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
     c.addEventListener('pointerenter', () => tween(o, { e: e - 62, b: b + 62 }, 1, easeOutExpo, 0, draw));
@@ -664,6 +680,7 @@ const SHIFT = 150; // на сколько px группы меню и плашк
 function frame(t){
   if (lenis) lenis.raf(t);
   runTweens(performance.now());
+  cardFollow.forEach(f => f());
   const y = (lenis ? lenis.scroll : scrollY) / Z;   // скролл в px макета
   if (pending.length) reveal(y);
   // --- шапка
