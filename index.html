@@ -109,6 +109,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .sep{width:1920px;height:96px;background:#EEF1F6}
 .lbl{width:1920px;padding:80px 195px 56px}
 .lbl.first{padding-top:64px}
+.lbl p{margin-top:14px;font-size:20px;line-height:26px;color:rgba(11,45,107,.6);white-space:nowrap}
 .lbl h3{font-family:TTX;font-weight:600;font-size:56px;line-height:62px;letter-spacing:-1.2px;color:var(--blue);white-space:nowrap}
 .stage{position:relative;width:1920px}
 .s1{height:900px}
@@ -249,9 +250,14 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «За курсором»: точка схода лоскутов плавно идёт за курсором, треугольники перестраиваются
-   в его сторону и чуть раскрываются (скрипт); упаковка крупнее */
-.card.va:hover .pak{transform:scale(1.08)}
+/* ховер, вариант А «Ромб из центра» (как смена баннера на первом экране): от точки схода раскрывается ромб,
+   под ним — лоскуты другой формы («галочка», точка схода у низа пачки) в более сочной палитре (слой .alt); упаковка крупнее с лёгким пружинящим поворотом */
+.card .alt{position:absolute;inset:0;clip-path:polygon(50% var(--vy),50% var(--vy),50% var(--vy),50% var(--vy));
+  transition:clip-path .75s cubic-bezier(.65,0,.35,1)}
+.card .alt svg{position:absolute;left:0;top:0;overflow:visible}
+.card.va:hover .alt{clip-path:polygon(50% -70%,170% var(--vy),50% 170%,-70% var(--vy));transition-duration:.9s}
+.card.va .pak{transition:transform .9s cubic-bezier(.34,1.45,.64,1)}
+.card.va:hover .pak{transform:scale(1.1) rotate(-3deg)}
 /* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
 .card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
@@ -274,7 +280,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 
 <main>
 
-<div class="lbl first"><h3>Шапка и первый экран</h3></div>
+<div class="lbl first"><h3>Шапка и первый экран</h3><p>Шапка собирается к центру при прокрутке, баннеры сменяются сами</p></div>
 <div class="stage s1" id="s1">
 <!-- шапка: липкая внутри блока 1 -->
 <header class="hd" id="hd">
@@ -344,7 +350,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </div>
 
 <div class="sep"></div>
-<div class="lbl"><h3>Блок 2. С чистым сердцем</h3></div>
+<div class="lbl"><h3>Блок 2. С чистым сердцем</h3><p>Параллакс: картинки движутся с разной скоростью при прокрутке</p></div>
 <div class="stage s2" id="s2">
 
 <!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
@@ -389,10 +395,10 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </div>
 
 <div class="sep"></div>
-<div class="lbl"><h3>Карточка новинки — наведение</h3></div>
+<div class="lbl"><h3>Карточка новинки — наведение</h3><p>Два варианта анимации при наведении курсора</p></div>
 <div class="stage s3" id="s3">
-<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А</span></div>
-<div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б</span></div>
+<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · РОМБ ИЗ ЦЕНТРА</span></div>
+<div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б · ТРЕУГОЛЬНИКИ РАСКРЫВАЮТСЯ</span></div>
 <div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
      data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
@@ -575,7 +581,19 @@ Promise.race([ready, timeout]).then(() => {
 let heroVisible = true;
 new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; dots.forEach(d => d.classList.toggle('paused', !heroVisible)); }, { threshold: .25 }).observe(hero);
 
-const cardFollow = [];   // покадровые обработчики карточек (вариант А)
+/* лоскуты карточки: o.e / o.b — где верхняя и нижняя границы боковых треугольников встречают край,
+   o.vx / o.vy — точка схода; продлены за край на 40 px по тем же прямым, чтобы край не открывался */
+function patchDraw(pT, pL, pR, o, w){
+  const B = 40;
+  return () => {
+    const { vx, vy } = o, kl = B / vx, kr = B / (w - vx);
+    const tl = o.e - (vy - o.e) * kl, tr = o.e - (vy - o.e) * kr;
+    const bl = o.b + (o.b - vy) * kl, br = o.b + (o.b - vy) * kr;
+    pT.setAttribute('d', `M${-B} ${-B}H${w + B}V${tr}L${vx} ${vy}L${-B} ${tl}Z`);
+    pL.setAttribute('d', `M${-B} ${tl}L${vx} ${vy}L${-B} ${bl}Z`);
+    pR.setAttribute('d', `M${w + B} ${tr}L${vx} ${vy}L${w + B} ${br}Z`);
+  };
+}
 /* ---------- карточки новинок: лоскуты из данных ----------
    geo: w,h, e — где верхняя граница боковых треугольников встречает край, v — точка схода по y, b — нижняя граница */
 $$('.card').forEach((c, i) => {
@@ -588,32 +606,21 @@ $$('.card').forEach((c, i) => {
     <linearGradient id="cs${i}" x1="0" y1="${e}" x2="0" y2="${b}" gradientUnits="userSpaceOnUse"><stop stop-color="${side[0]}"/><stop offset="1" stop-color="${side[1]}"/></linearGradient></defs>
     <g class="pg"><path class="pt p-t" fill="url(#ct${i})"/><path class="pt p-l" fill="url(#cs${i})"/><path class="pt p-r" fill="url(#cs${i})"/></g>
   </svg>`;
-  // лоскуты продлены за край на 40 px по тем же прямым — при движении край не открывается
-  // vx, vy — точка схода (в покое — по центру карточки на высоте v)
-  const o = { e, b, vx: m, vy: v }, B = 40;
-  const pT = $('.p-t', c), pL = $('.p-l', c), pR = $('.p-r', c);
-  const draw = () => {
-    const { vx, vy } = o, kl = B / vx, kr = B / (w - vx);
-    const tl = o.e - (vy - o.e) * kl, tr = o.e - (vy - o.e) * kr;   // верхние границы на краях, продлённые за край
-    const bl = o.b + (o.b - vy) * kl, br = o.b + (o.b - vy) * kr;   // нижние
-    pT.setAttribute('d', `M${-B} ${-B}H${w + B}V${tr}L${vx} ${vy}L${-B} ${tl}Z`);
-    pL.setAttribute('d', `M${-B} ${tl}L${vx} ${vy}L${-B} ${bl}Z`);
-    pR.setAttribute('d', `M${w + B} ${tr}L${vx} ${vy}L${w + B} ${br}Z`);
-  };
+  const o = { e, b, vx: m, vy: v };
+  const draw = patchDraw($('.p-t', c), $('.p-l', c), $('.p-r', c), o, w);
   draw();
-  if (c.classList.contains('va') && !RM) {
-    // цель: точка схода смещается к курсору на 60 % пути, края раскрываются на 40 px; в покое — макет
-    const tgt = { e, b, vx: m, vy: v };
-    c.addEventListener('pointermove', ev => {
-      const r = c.getBoundingClientRect(), px = (ev.clientX - r.left) / r.width * w, py = (ev.clientY - r.top) / r.height * h;
-      Object.assign(tgt, { e: e - 40, b: b + 40, vx: m + (px - m) * .6, vy: v + (py - v) * .6 });
-    });
-    c.addEventListener('pointerleave', () => Object.assign(tgt, { e, b, vx: m, vy: v }));
-    cardFollow.push(() => {
-      let moved = false;
-      for (const k in tgt) { const d = tgt[k] - o[k]; if (Math.abs(d) > .02) { o[k] += d * .09; moved = true; } }
-      if (moved) draw();
-    });
+  if (c.classList.contains('va')) {
+    // вариант А: второй слой лоскутов — крупнее (края шире, точка схода выше) и сочнее; открывается ромбом (CSS)
+    const al = document.createElement('div');
+    al.className = 'alt';
+    al.style.setProperty('--vy', (v / h * 100).toFixed(2) + '%');
+    al.innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
+      <linearGradient id="at${i}" x1="0" y1="0" x2="0" y2="${v + 150}" gradientUnits="userSpaceOnUse"><stop stop-color="#FFDC4E"/><stop offset="1" stop-color="#FBC523"/></linearGradient>
+      <linearGradient id="as${i}" x1="0" y1="${e - 40}" x2="0" y2="${b + 130}" gradientUnits="userSpaceOnUse"><stop stop-color="#FF8F4A"/><stop offset="1" stop-color="#F2642C"/></linearGradient></defs>
+      <rect x="-40" y="-40" width="${w + 80}" height="${h + 80}" fill="#FFE6B5"/>
+      <path class="p-t" fill="url(#at${i})"/><path class="p-l" fill="url(#as${i})"/><path class="p-r" fill="url(#as${i})"/></svg>`;
+    $('.bg', c).after(al);
+    patchDraw($('.p-t', al), $('.p-l', al), $('.p-r', al), { e: e - 40, b: b + 130, vx: m, vy: v + 150 }, w)();   // точка схода у низа пачки — лоскуты складываются «галочкой»
   }
   if (c.classList.contains('vb') && !RM) {
     // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
@@ -680,7 +687,6 @@ const SHIFT = 150; // на сколько px группы меню и плашк
 function frame(t){
   if (lenis) lenis.raf(t);
   runTweens(performance.now());
-  cardFollow.forEach(f => f());
   const y = (lenis ? lenis.scroll : scrollY) / Z;   // скролл в px макета
   if (pending.length) reveal(y);
   // --- шапка
