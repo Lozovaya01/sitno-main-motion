@@ -36,7 +36,7 @@ a{color:inherit;text-decoration:none}
 .abs{position:absolute}
 
 /* ============ ШАПКА ============ */
-.hd{position:fixed;left:0;top:0;width:1920px;height:81px;z-index:50;pointer-events:none}
+.hd{position:sticky;top:0;width:1920px;height:81px;z-index:50;pointer-events:none}
 .hd-bar{position:absolute;top:8px;height:56px;left:175px;right:175px;border-radius:28px;
   background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
   box-shadow:0 10px 34px rgba(11,45,107,.08),inset 0 0 0 1px rgba(11,45,107,.05);opacity:0}
@@ -105,13 +105,24 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .mk>span{display:block;transform:translateY(108%);transition:transform 1.25s var(--ease-expo) var(--d,0s)}
 .in .mk>span,.mk.in>span{transform:none}
 
+/* ============ БЛОКИ-ДЕМО: подпись + сцена ============ */
+.lbl{width:1920px;padding:72px 195px 30px;display:flex;align-items:baseline;gap:22px;border-top:1px solid rgba(11,45,107,.1)}
+.lbl.first{padding-top:34px;border-top:0}
+.lbl .n{font-family:PTN;font-weight:700;font-size:14px;letter-spacing:1.68px;color:#9C8044;white-space:nowrap}
+.lbl h3{font-weight:500;font-size:28px;line-height:32px;color:var(--navy);white-space:nowrap}
+.lbl p{margin-left:auto;font-size:16px;line-height:20px;color:rgba(11,45,107,.6);text-align:right}
+.stage{position:relative;width:1920px}
+.s1{height:900px}
+.s2{height:1100px}
+.s3{height:820px}
+.tail{height:260px}
+
 /* ============ ПЕРВЫЙ ЭКРАН ============ */
-.page{position:relative;width:1920px;height:4355px}
 .hero{position:absolute;left:195px;top:81px;width:1530px;height:713px;border-radius:22px;overflow:hidden;z-index:5;
   isolation:isolate;transform:translateZ(0)}
 .hero .L{position:absolute;inset:0}
-.geo-wrap{position:absolute;inset:-14px;will-change:transform}          /* слой мыши для геометрии */
-.gl{position:absolute;left:14px;top:14px;width:1530px;height:713px;opacity:0;will-change:transform,opacity}
+.geo-wrap{position:absolute;inset:0}          /* слой геометрии (за мышью больше не двигается — запас за край не нужен) */
+.gl{position:absolute;left:0;top:0;width:1530px;height:713px;opacity:0;will-change:transform,opacity}
 .gl svg{display:block;width:1530px;height:713px;overflow:visible}
 .gl.is-cur{opacity:1;z-index:1}
 /* смена: старая геометрия наезжает, новая раскрывается ромбом из центральной точки */
@@ -210,11 +221,11 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .px{position:absolute;will-change:transform}
 .px>.rv,.px>div{width:100%;height:100%}
 .px img{width:100%;height:100%;object-fit:contain}
-.big{position:absolute;left:960px;top:950px;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;
+.big{position:absolute;left:960px;top:110px;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;
   font-family:TTX;font-weight:700;font-size:138.483px;line-height:132.514px;letter-spacing:-2.3876px;color:var(--blue)}
-.sub{position:absolute;left:0;width:1920px;top:1279px;text-align:center;white-space:nowrap;
+.sub{position:absolute;left:0;width:1920px;top:439px;text-align:center;white-space:nowrap;
   font-size:21px;line-height:27px;font-weight:400;color:rgba(11,45,107,.7)}
-.lines{position:absolute;left:0;top:1352px;width:1920px;height:210px;overflow:visible;pointer-events:none}
+.lines{position:absolute;left:0;top:512px;width:1920px;height:210px;overflow:visible;pointer-events:none}
 .lines .dash{fill:none;stroke:#E2B95E;stroke-linecap:round}
 .lines .route{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
 .lines .dia{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0) rotate(-90deg);opacity:0;
@@ -239,30 +250,21 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер: лоскуты расходятся, упаковка чуть крупнее */
-.card:hover .p-t{transform:translateY(-11px)}
-.card:hover .p-l{transform:translate(-13px,7px)}
-.card:hover .p-r{transform:translate(13px,7px)}
-.card:hover .pak{transform:translateY(-6px) scale(1.06)}
-.card:hover .mute{opacity:.45}
+/* ховер, вариант А «Наезд»: лоскуты и упаковка крупнее от одной точки — низа пачки (data-zo); швы не расходятся.
+   (от точки схода увеличивать нельзя: границы лоскутов — лучи из неё, форма не меняется) */
+.card .pg{transition:transform 1s var(--ease-out)}
+.card.va:hover .pg{transform:scale(1.2)}
+.card.va:hover .pak{transform:scale(1.1)}
+/* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
+.card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
 .card:hover .tag img{transform:rotate(180deg)}
+.vlb{position:absolute;width:467px;text-align:center;white-space:nowrap}
+.vlb .k{display:block;font-family:PTN;font-weight:700;font-size:13px;line-height:13px;letter-spacing:1.56px;color:#9C8044}
+.vlb .d{display:block;margin-top:9px;font-size:16px;line-height:20px;color:rgba(11,45,107,.6)}
 .cap{position:absolute;width:400px;margin-left:-200px;text-align:center;white-space:nowrap}
 .cap b{display:block;font-weight:600;font-size:18px;line-height:21.6px;color:var(--navy);transition:color .4s}
 .cap span{display:block;margin-top:8.4px;font-family:PTN;font-weight:700;font-size:12px;line-height:12px;letter-spacing:1.44px;color:#9C8044}
-
-/* ============ ПРОДУКЦИЯ ============ */
-.prod-bg{position:absolute;left:0;top:3046px;width:1920px;height:896px;
-  background:linear-gradient(180deg,#fff 0%,#fefefe 8.14%,#fdfcf8 28.84%,#fefaf4 38.49%,#fdf8ec 45%,#fdf1e2 51.4%,#ffeedb 57.9%,#feecd3 64.3%,#fceedb 70.8%,#fdf2e1 78.84%,#fdf2e1 100%)}
-.cat{position:absolute;cursor:pointer}
-.cat .sc{position:absolute;transform-origin:50% 88%;transition:transform 1s var(--ease-out)}
-.cat .sc img{width:100%;height:100%;object-fit:contain}
-.cat .glow{position:absolute;left:8%;right:8%;bottom:4%;height:48%;border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,0));opacity:0;transform:scale(.8);transition:opacity .8s ease,transform 1s var(--ease-out)}
-.cat:hover .sc{transform:scale(1.045) translateY(-4px)}
-.cat:hover .glow{opacity:1;transform:scale(1.05)}
-.cat .nm{position:absolute;transform:translateX(-50%);text-align:center;font-weight:500;color:var(--navy)}
-.cat .btn{position:absolute}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -274,7 +276,11 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </head>
 <body>
 
-<!-- ШАПКА -->
+<main>
+
+<div class="lbl first"><span class="n">БЛОК 1</span><h3>Шапка и первый экран</h3><p>Прокрутите — шапка собирается к центру. Баннеры сменяются сами, точки внизу переключают</p></div>
+<div class="stage s1" id="s1">
+<!-- шапка: липкая внутри блока 1 -->
 <header class="hd" id="hd">
   <div class="hd-bar" id="hdBar"></div>
   <div class="hd-in">
@@ -292,8 +298,6 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
     </div>
   </div>
 </header>
-
-<main class="page">
 
 <!-- ================= ПЕРВЫЙ ЭКРАН ================= -->
 <section class="hero" id="hero">
@@ -341,15 +345,19 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
   </a>
   <div class="pill" id="pill"></div>
 </section>
+</div>
+
+<div class="lbl"><span class="n">БЛОК 2</span><h3>С чистым сердцем</h3><p>Картинки движутся с разной скоростью при прокрутке</p></div>
+<div class="stage s2" id="s2">
 
 <!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
-<!-- px — слой параллакса (data-k — скорость; data-cy — центр блока: когда он посередине окна, всё стоит как в макете), внутри rv — появление -->
-<div class="px" style="left:538px;top:892px;width:172px;height:193px;z-index:1" data-k=".13" data-rot=".007" data-cy="1375">
+<!-- px — слой параллакса (data-k — скорость; data-cy — центр блока в сцене: когда он посередине окна, всё стоит как в макете), внутри rv — появление -->
+<div class="px" style="left:538px;top:52px;width:172px;height:193px;z-index:1" data-k=".13" data-rot=".007" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.25s"><img src="s2_fus_l.webp" alt=""></div></div>
 <h2 class="big" id="big"><span class="mk" style="--d:0s"><span>С ЧИСТЫМ</span></span><span class="mk" style="--d:.12s"><span>СЕРДЦЕМ</span></span></h2>
-<div class="px" style="left:1214px;top:1038px;width:262px;height:297px;z-index:3" data-k=".2" data-rot="-.008" data-cy="1375">
+<div class="px" style="left:1214px;top:198px;width:262px;height:297px;z-index:3" data-k=".2" data-rot="-.008" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.4s"><img src="s2_fus_r.webp" alt=""></div></div>
-<div class="px" style="left:740px;top:1156px;width:118px;height:104px;z-index:3" data-k=".14" data-cy="1375">
+<div class="px" style="left:740px;top:316px;width:118px;height:104px;z-index:3" data-k=".14" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.5s"><img src="s2_tomato.webp" alt="" style="object-fit:cover;filter:drop-shadow(0 10px 16px rgba(115,51,13,.22))"></div></div>
 <p class="sub rv" data-t="#big" style="--d:.55s" id="sub">от семейного завтрака<br>до тёплого ужина в кругу близких</p>
 
@@ -369,76 +377,40 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
   <g class="dia" style="transition-delay:1.4s"><path d="M1288 179L1297 189.5L1288 200L1279 189.5L1288 179Z" fill="#fff" stroke="#FCC93F"/><path d="M1288 184L1292 189.5L1288 195L1284 189.5L1288 184Z" fill="#FCC93F"/></g>
 </svg>
 
-<div class="px" style="left:531px;top:1395px;width:196px;height:433px" data-k=".12" data-cy="1375">
+<div class="px" style="left:531px;top:555px;width:196px;height:433px" data-k=".12" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:1.2s"><img src="s2_kolos.webp" alt=""></div></div>
-<div class="px" style="left:838px;top:1442px;width:336px;height:178px" data-k=".05" data-cy="1375">
+<div class="px" style="left:838px;top:602px;width:336px;height:178px" data-k=".05" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:.5s"><img src="s2_banka.webp" alt=""></div></div>
-<div class="px" style="left:1345px;top:1480px;width:222px;height:170px" data-k=".2" data-cy="1375">
+<div class="px" style="left:1345px;top:640px;width:222px;height:170px" data-k=".2" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:1.35s"><img src="s2_oves.webp" alt=""></div></div>
 
-<div class="th rv" data-t="#lines" style="left:652px;top:1603px;--d:1.4s"><b>От поля<br>до прилавка</b><span>Выращиваем, производим<br>и доставляем сами</span></div>
-<div class="th rv" data-t="#lines" style="left:908px;top:1670px;--d:.7s"><b>Собственное<br>сырьё</b><span>Пшеница с наших полей<br>и строгий контроль</span></div>
-<div class="th rv" data-t="#lines" style="left:1279px;top:1630px;--d:1.55s"><b>С чистым<br>сердцем</b><span>Знаем происхождение<br>и состав каждого продукта</span></div>
-<div class="abs rv" style="left:892px;top:1812px;width:135.4px"><a class="btn btn-o btn-l" style="width:135.4px">О бренде</a></div>
+<div class="th rv" data-t="#lines" style="left:652px;top:763px;--d:1.4s"><b>От поля<br>до прилавка</b><span>Выращиваем, производим<br>и доставляем сами</span></div>
+<div class="th rv" data-t="#lines" style="left:908px;top:830px;--d:.7s"><b>Собственное<br>сырьё</b><span>Пшеница с наших полей<br>и строгий контроль</span></div>
+<div class="th rv" data-t="#lines" style="left:1279px;top:790px;--d:1.55s"><b>С чистым<br>сердцем</b><span>Знаем происхождение<br>и состав каждого продукта</span></div>
+<div class="abs rv" style="left:892px;top:972px;width:135.4px"><a class="btn btn-o btn-l" style="width:135.4px">О бренде</a></div>
 
-<!-- ================= НОВИНКИ ================= -->
-<h2 class="h2" style="top:2012px" id="novT"><span class="mk"><span>НОВИНКИ</span></span></h2>
-
-<div class="card rv lg" id="cardL" data-t="#novT" style="left:353px;top:2189px;width:380px;height:483px;--d:.25s"
-     data-geo="380,483,137,242,330" data-pal="#fff3d9|#FFEDAE,#FFE189|#D8EAF9,#BFDBF4">
-  <div class="box"><div class="bg"></div>
-    <div class="pak" style="left:94px;top:105px;width:192px;height:257px"><img src="nov_bread.webp" alt="Хлеб приуральский"></div>
-    <div class="mute"></div>
-    <div class="tag" style="top:14px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
 </div>
-<div class="card c rv lg" id="cardC" data-t="#novT" style="left:727px;top:2144px;width:467px;height:575px;--d:.1s"
-     data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
+
+<div class="lbl"><span class="n">БЛОК 3</span><h3>Карточка новинки — наведение</h3><p>Два варианта: наведите курсор на каждую карточку</p></div>
+<div class="stage s3" id="s3">
+<div class="vlb" style="left:433px;top:0"><span class="k">ВАРИАНТ А · НАЕЗД</span><span class="d">Лоскуты и упаковка приближаются вместе</span></div>
+<div class="vlb" style="left:1020px;top:0"><span class="k">ВАРИАНТ Б · РАСКРЫТИЕ</span><span class="d">Боковые треугольники растут, упаковка крупнее</span></div>
+<div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
+     data-geo="467,575,163,288,393" data-zo="450" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
     <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
     <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
 </div>
-<div class="card rv lg" id="cardR" data-t="#novT" style="left:1187px;top:2189px;width:376px;height:483px;--d:.35s"
-     data-geo="376,483,137,242,330" data-pal="#f2f8e1|#FFEDAE,#FFE189|#E3F1C6,#CDE59F">
+<div class="card c vb rv lg" style="left:1020px;top:76px;width:467px;height:575px;--d:.2s"
+     data-geo="467,575,163,288,393" data-zo="450" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
-    <div class="pak" style="left:125px;top:101px;width:126px;height:281px"><img src="nov_ham.webp" alt="Ветчина куриная"></div>
-    <div class="mute"></div>
-    <div class="tag" style="top:14px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
+    <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
+    <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
 </div>
-<div class="cap rv" data-t="#novT" style="left:543px;top:2688px;--d:.6s"><b>Хлеб приуральский</b><span>НАРЕЗАННЫЙ · НАТУРАЛЬНАЯ ЗАКВАСКА</span></div>
-<div class="cap rv" data-t="#novT" style="left:960.5px;top:2734px;--d:.5s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
-<div class="cap rv" data-t="#novT" style="left:1375px;top:2688px;--d:.7s"><b>Ветчина куриная</b><span>ИЗ МЯСА ЦЫПЛЁНКА-БРОЙЛЕРА</span></div>
-<div class="abs rv" data-t="#novT" style="left:262px;top:2404px;width:55px;height:55px;--d:.8s"><a class="arr w l" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-<div class="abs rv" data-t="#novT" style="left:1599px;top:2404px;width:55px;height:55px;--d:.8s"><a class="arr w r" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-<div class="abs rv" style="left:880px;top:2832px;width:159px"><a class="btn btn-o btn-l" style="width:159px">Все новинки</a></div>
-
-<!-- ================= ПРОДУКЦИЯ ================= -->
-<div class="prod-bg"></div>
-<h2 class="h2" style="top:3078px" id="prodT"><span class="mk"><span>ПРОДУКЦИЯ</span></span></h2>
-
-<a class="cat rv fl" data-t="#prodT" style="left:100px;top:3330px;width:380px;height:370px;--d:.45s">
-  <span class="glow"></span>
-  <span class="sc" style="left:12px;top:8px;width:356px;height:253px"><img src="prod_muka.webp" alt="Мука и макароны"></span>
-  <span class="nm" style="left:195px;top:284.4px;font-size:16px;line-height:19.2px;white-space:nowrap">Мука и макароны</span>
-  <span class="btn btn-o btn-s" style="left:139.3px;top:324.2px">Смотреть</span>
-</a>
-<a class="cat rv lg" data-t="#prodT" style="left:404px;top:3152px;width:1111px;height:730px;--d:.2s">
-  <span class="glow" style="left:14%;right:14%;bottom:14%;height:40%"></span>
-  <span class="sc" style="left:0;top:0;width:1111px;height:608px"><img src="prod_hleb.webp" alt="Хлебобулочные и кондитерские изделия"></span>
-  <span class="nm" style="left:555.9px;top:618px;width:231.9px;font-size:22px;line-height:26.4px">Хлебобулочные и кондитерские изделия</span>
-  <span class="btn btn-o btn-s" style="left:500px;top:688px">Смотреть</span>
-</a>
-<a class="cat rv fr" data-t="#prodT" style="left:1452px;top:3330px;width:370px;height:370px;--d:.55s">
-  <span class="glow"></span>
-  <span class="sc" style="left:10px;top:46px;width:350px;height:220px"><img src="prod_myaso.webp" alt="Мясо птицы и яйцо"></span>
-  <span class="nm" style="left:200px;top:284.4px;font-size:16px;line-height:19.2px;white-space:nowrap">Мясо птицы и яйцо</span>
-  <span class="btn btn-o btn-s" style="left:144.3px;top:324.2px">Смотреть</span>
-</a>
-<div class="abs rv" data-t="#prodT" style="left:40px;top:3452px;width:55px;height:55px;--d:.8s"><a class="arr l" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-<div class="abs rv" data-t="#prodT" style="left:1825px;top:3452px;width:55px;height:55px;--d:.8s"><a class="arr r" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-
-<!-- ================= РЕЦЕПТЫ (заголовок) ================= -->
-<h2 class="h2" style="top:4138px" id="recT"><span class="mk"><span>РЕЦЕПТЫ</span></span></h2>
-<p class="sub rv" data-t="#recT" style="top:4222px;left:756px;width:408px;white-space:normal;line-height:25px;--d:.25s">Простые рецепты из наших продуктов — как приготовили бы дома</p>
+<div class="cap rv" style="left:666.5px;top:667px;--d:.3s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
+<div class="cap rv" style="left:1253.5px;top:667px;--d:.4s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
+</div>
+<div class="tail"></div>
 
 </main>
 
@@ -517,7 +489,7 @@ const geos = SLIDES.map((s, i) => {
   return o;
 });
 
-/* ---------- декор: стартовые смещения «от пачки» ---------- */
+/* ---------- декор: стартовые смещения «от пачки» (за мышью не двигается) ---------- */
 const hero = $('#hero');
 const CX = 770, CY = 360;
 const decor = $$('.dc', hero).map(el => {
@@ -605,17 +577,8 @@ Promise.race([ready, timeout]).then(() => {
 let heroVisible = true;
 new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; dots.forEach(d => d.classList.toggle('paused', !heroVisible)); }, { threshold: .25 }).observe(hero);
 
-/* ---------- мышь: пачка поворачивается за курсором, декор — с глубиной ---------- */
-let mx = 0, my = 0, sx = 0, sy = 0;
-hero.addEventListener('pointermove', e => {
-  const r = hero.getBoundingClientRect();
-  mx = ((e.clientX - r.left) / r.width - .5) * 2;
-  my = ((e.clientY - r.top) / r.height - .5) * 2;
-});
-hero.addEventListener('pointerleave', () => { mx = 0; my = 0; });
-const bowl = $('.bowl', hero);
-
-/* ---------- карточки новинок: лоскуты из данных ---------- */
+/* ---------- карточки новинок: лоскуты из данных ----------
+   geo: w,h, e — где верхняя граница боковых треугольников встречает край, v — точка схода по y, b — нижняя граница */
 $$('.card').forEach((c, i) => {
   const [w, h, e, v, b] = c.dataset.geo.split(',').map(Number);
   const [bg, top, side] = c.dataset.pal.split('|').map(s => s.split(','));
@@ -624,10 +587,23 @@ $$('.card').forEach((c, i) => {
   $('.bg', c).innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
     <linearGradient id="ct${i}" x1="0" y1="0" x2="0" y2="${v}" gradientUnits="userSpaceOnUse"><stop stop-color="${top[0]}"/><stop offset="1" stop-color="${top[1]}"/></linearGradient>
     <linearGradient id="cs${i}" x1="0" y1="${e}" x2="0" y2="${b}" gradientUnits="userSpaceOnUse"><stop stop-color="${side[0]}"/><stop offset="1" stop-color="${side[1]}"/></linearGradient></defs>
-    <path class="pt p-t" d="M-20 -20H${w + 20}V${e - 20 * (v - e) / m}L${m} ${v}L-20 ${e - 20 * (v - e) / m}Z" fill="url(#ct${i})"/>
-    <path class="pt p-l" d="M-20 ${e - 20 * (v - e) / m}L${m} ${v}L-20 ${b + 20 * (b - v) / m}Z" fill="url(#cs${i})"/>
-    <path class="pt p-r" d="M${w + 20} ${e - 20 * (v - e) / m}L${m} ${v}L${w + 20} ${b + 20 * (b - v) / m}Z" fill="url(#cs${i})"/>
+    <g class="pg" style="transform-origin:${m}px ${c.dataset.zo}px"><path class="pt p-t" fill="url(#ct${i})"/><path class="pt p-l" fill="url(#cs${i})"/><path class="pt p-r" fill="url(#cs${i})"/></g>
   </svg>`;
+  // лоскуты продлены за край на 40 px по тем же прямым — при движении край не открывается
+  const o = { e, b }, B = 40;
+  const pT = $('.p-t', c), pL = $('.p-l', c), pR = $('.p-r', c);
+  const draw = () => {
+    const yT = o.e - B * (v - o.e) / m, yB = o.b + B * (o.b - v) / m;
+    pT.setAttribute('d', `M${-B} ${-B}H${w + B}V${yT}L${m} ${v}L${-B} ${yT}Z`);
+    pL.setAttribute('d', `M${-B} ${yT}L${m} ${v}L${-B} ${yB}Z`);
+    pR.setAttribute('d', `M${w + B} ${yT}L${m} ${v}L${w + B} ${yB}Z`);
+  };
+  draw();
+  if (c.classList.contains('vb') && !RM) {
+    // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
+    c.addEventListener('pointerenter', () => tween(o, { e: e - 62, b: b + 62 }, 1, easeOutExpo, 0, draw));
+    c.addEventListener('pointerleave', () => tween(o, { e, b }, .9, easeOutExpo, 0, draw));
+  }
 });
 
 /* ---------- пунктирные линии к тезисам: маршрут прорисовки по серединам штрихов ---------- */
@@ -657,7 +633,12 @@ $$('.mk').forEach(el => { const h = el.parentElement; if (!triggers.has(h)) trig
 /* запуск по положению скролла (а не IntersectionObserver): так блоки выше экрана тоже
    появляются, если страницу открыли сразу посередине или прыгнули по якорю */
 const pending = [];
-const measure = () => { pending.forEach(o => { const r = o.t.getBoundingClientRect(); o.top = (r.top + scrollY) / Z; }); };
+const pageTop = el => (el.getBoundingClientRect().top + scrollY) / Z;
+let s1Top = 0, s2Top = 0;
+const measure = () => {
+  pending.forEach(o => { o.top = pageTop(o.t); });
+  s1Top = pageTop($('#s1')); s2Top = pageTop($('#s2'));
+};
 triggers.forEach((list, t) => pending.push({ t, list, top: 0 }));
 if (!triggers.has($('#lines'))) pending.push({ t: $('#lines'), list: [], top: 0 });
 measure(); addEventListener('resize', measure);
@@ -673,9 +654,9 @@ function reveal(y){
 if (RM) { $$('.rv,.mk,.lines').forEach(el => el.classList.add('in')); $$('.route').forEach(p => p.style.strokeDashoffset = 0); }
 
 /* ---------- параллакс ---------- */
-const pxs = $$('.px').map(el => ({ el, k: +el.dataset.k, rot: +(el.dataset.rot || 0), cy: +el.dataset.cy }));
+const pxs = $$('.px').map(el => ({ el, k: +el.dataset.k, rot: +(el.dataset.rot || 0), cy: +el.dataset.cy }));   // cy — от верха блока 2
 
-/* ---------- шапка: сжатие к центру по скроллу (как lightshiprv) ---------- */
+/* ---------- шапка: сжатие к центру по скроллу (как lightshiprv); липкая только внутри блока 1 ---------- */
 const bar = $('#hdBar'), hL = $('#hdL'), hR = $('#hdR'), logo = $('#hdLogo');
 let hp = 0;
 const SHIFT = 150; // на сколько px группы меню и плашка съезжают к центру
@@ -686,8 +667,9 @@ function frame(t){
   const y = (lenis ? lenis.scroll : scrollY) / Z;   // скролл в px макета
   if (pending.length) reveal(y);
   // --- шапка
-  const target = 1 - Math.exp(-y / 140);           // 100 px ≈ 50 %, 300 px ≈ 88 %, 600 px ≈ 99 %
-  hp = RM ? (y > 40 ? 1 : 0) : lerp(hp, target, .16);
+  const yh = Math.max(0, y - s1Top);                // скролл от верха блока 1
+  const target = 1 - Math.exp(-yh / 140);           // 100 px ≈ 50 %, 300 px ≈ 88 %, 600 px ≈ 99 %
+  hp = RM ? (yh > 40 ? 1 : 0) : lerp(hp, target, .16);
   const s = hp * SHIFT;
   bar.style.opacity = Math.min(1, hp * 2.2).toFixed(3);
   bar.style.left = bar.style.right = (175 + s).toFixed(2) + 'px';
@@ -697,17 +679,10 @@ function frame(t){
   hR.style.transform = `translate3d(${(-s).toFixed(2)}px,${ty}px,0)`;
   logo.style.transform = `translate3d(0,${ty}px,0) scale(${(1 - .14 * hp).toFixed(4)})`;
   if (!RM) {
-    // --- мышь на первом экране
-    sx = lerp(sx, mx, .06); sy = lerp(sy, my, .06);
-    geoWrap.style.transform = `translate3d(${(-sx * 7).toFixed(2)}px,${(-sy * 5).toFixed(2)}px,0)`;
-    const pm = `perspective(1300px) translate3d(${(sx * 12).toFixed(2)}px,${(sy * 8).toFixed(2)}px,0) rotateY(${(sx * 7).toFixed(2)}deg) rotateX(${(-sy * 4).toFixed(2)}deg)`;
-    pks.forEach(p => p.firstElementChild.style.transform = pm);
-    decor.forEach(o => o.el.style.transform = `translate3d(${(sx * 16 * o.d).toFixed(2)}px,${(sy * 11 * o.d).toFixed(2)}px,0)`);
-    bowl.style.transform = `translate3d(${(sx * 8).toFixed(2)}px,${(sy * 6).toFixed(2)}px,0)`;
     // --- параллакс: смещение от центра окна, у каждой картинки своя скорость
     const vc = y + innerHeight / Z / 2;
     pxs.forEach(o => {
-      const off = Math.max(-420, Math.min(420, o.cy - vc));   // ход ограничен, чтобы картинки не уезжали в соседние блоки
+      const off = Math.max(-420, Math.min(420, s2Top + o.cy - vc));   // ход ограничен, чтобы картинки не уезжали в соседние блоки
       o.el.style.transform = `translate3d(0,${(-off * o.k).toFixed(2)}px,0)` + (o.rot ? ` rotate(${(off * o.rot).toFixed(2)}deg)` : '');
     });
   }
