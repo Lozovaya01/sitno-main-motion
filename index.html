@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>СИТНО — анимация главной</title>
+<style>
+@font-face{font-family:TTC;src:url(onest-cyrillic-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:TTC;src:url(onest-latin-400.woff2) format('woff2');font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:TTC;src:url(onest-cyrillic-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:TTC;src:url(onest-latin-500.woff2) format('woff2');font-weight:500;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:TTC;src:url(onest-cyrillic-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:TTC;src:url(onest-latin-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:TTX;src:url(onest-cyrillic-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:TTX;src:url(onest-latin-600.woff2) format('woff2');font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:TTX;src:url(onest-cyrillic-600.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:TTX;src:url(onest-latin-600.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:PTN;src:url(PT_Sans-Narrow-Web-Bold.ttf);font-weight:700}
+
+:root{
+  --navy:#0B2D6B; --blue:#0D1DA8;
+  --ease-out:cubic-bezier(.22,1,.36,1);     /* мягкое торможение — появления, ховеры */
+  --ease-expo:cubic-bezier(.16,1,.3,1);     /* длинное торможение — выезды */
+  --ease-io:cubic-bezier(.65,0,.35,1);      /* смены слайдов */
+  --ease-in:cubic-bezier(.5,0,.75,0);       /* уходы */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:#fff}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+/* макет 1920 px; на других ширинах страница масштабируется целиком */
+body{width:1920px;zoom:var(--z,1);color:var(--navy);font-family:TTC,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;user-select:none;-webkit-user-drag:none}
+a{color:inherit;text-decoration:none}
+.abs{position:absolute}
+
+/* ============ ШАПКА ============ */
+.hd{position:fixed;left:0;top:0;width:1920px;height:81px;z-index:50;pointer-events:none}
+.hd-bar{position:absolute;top:8px;height:56px;left:175px;right:175px;border-radius:28px;
+  background:rgba(255,255,255,.74);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:0 10px 34px rgba(11,45,107,.08),inset 0 0 0 1px rgba(11,45,107,.05);opacity:0}
+.hd-in{position:absolute;inset:0;pointer-events:auto;transition:opacity .9s ease .1s,transform 1.1s var(--ease-expo) .1s}
+html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
+.hd-l,.hd-r{position:absolute;top:21px;height:42px;display:flex;align-items:center;will-change:transform}
+.hd-l{left:195px}
+.hd-r{right:195px}
+.hd-logo{position:absolute;left:897px;top:26px;width:126px;height:31px;will-change:transform}
+.hd-logo img{width:126px;height:31px}
+.nav{position:relative;font-size:16px;line-height:16px;font-weight:500;padding:13px 0;display:flex;align-items:center;gap:4px;cursor:pointer}
+.nav+.nav{margin-left:38px}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:8px;height:1.5px;border-radius:2px;background:currentColor;
+  transform:scaleX(0);transform-origin:right;transition:transform .45s var(--ease-out)}
+.nav:hover::after{transform:scaleX(1);transform-origin:left}
+.nav .chev{width:11px;height:7px;transition:transform .4s var(--ease-out)}
+.nav:hover .chev{transform:rotate(180deg)}
+.hd-r .nav+.nav{margin-left:38.5px}
+.srch{margin-left:39.7px;width:42px;height:42px;border-radius:60px;border:1px solid rgba(11,45,107,.16);display:grid;place-items:center;
+  position:relative;overflow:hidden;cursor:pointer;transition:border-color .35s}
+.srch img{width:18px;height:20px;margin-top:2px;position:relative;transition:transform .45s var(--ease-out)}
+.srch::before{content:"";position:absolute;inset:0;border-radius:50%;background:rgba(11,45,107,.07);transform:scale(0);transition:transform .45s var(--ease-out)}
+.srch:hover{border-color:rgba(11,45,107,.32)}
+.srch:hover::before{transform:scale(1)}
+.srch:hover img{transform:scale(1.1) rotate(-8deg)}
+
+/* кнопки: заливка из центра */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:999px;overflow:hidden;
+  isolation:isolate;cursor:pointer;white-space:nowrap;transition:color .45s var(--ease-out),border-color .45s}
+.btn::before{content:"";position:absolute;left:50%;top:50%;width:110%;aspect-ratio:1;border-radius:50%;z-index:-1;
+  transform:translate(-50%,-50%) scale(0);transition:transform .55s var(--ease-out)}
+.btn:hover::before,.cat:hover .btn::before{transform:translate(-50%,-50%) scale(1.02)}
+.btn-buy{margin-left:11px;width:121px;height:42px;border:1px solid rgba(11,45,107,.6);font-size:16px;font-weight:500;color:var(--navy)}
+.btn-buy::before{background:var(--navy)}
+.btn-buy:hover{color:#fff;border-color:var(--navy)}
+/* контурная синяя кнопка (О бренде, Все новинки, Смотреть) */
+.btn-o{border:1px solid rgba(11,45,107,.4);background:rgba(255,255,255,.18);font-weight:500;color:var(--navy)}
+.btn-o::before{background:var(--navy)}
+.btn-o:hover,.cat:hover .btn-o{color:#fff;border-color:var(--navy)}
+.btn-l{height:50px;font-size:17px;padding-bottom:1px}
+.btn-s{height:38px;font-size:15px;width:111.3px}
+
+/* стрелки: заливка из центра + сдвиг стрелки */
+.arr{position:absolute;width:55px;height:55px;border-radius:36px;border:1px solid rgba(11,45,107,.4);display:grid;place-items:center;
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);overflow:hidden;isolation:isolate;cursor:pointer;color:var(--navy);
+  transition:color .45s var(--ease-out),border-color .45s}
+.arr.w{background:rgba(255,255,255,.55)}
+.arr::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--navy);z-index:-1;transform:scale(0);transition:transform .5s var(--ease-out)}
+.arr svg{width:22px;height:22px;transition:transform .5s var(--ease-out)}
+.arr.l svg{transform:scaleX(-1)}
+.arr:hover{color:#fff;border-color:var(--navy)}
+.arr:hover::before{transform:scale(1)}
+.arr.r:hover svg{transform:translateX(3px)}
+.arr.l:hover svg{transform:scaleX(-1) translateX(3px)}
+.arr:active::before{transform:scale(.92)}
+
+/* ============ ПОЯВЛЕНИЕ ПО СКРОЛЛУ ============ */
+.rv{opacity:0;transform:translate3d(0,44px,0);transition:opacity .9s ease var(--d,0s),transform 1.3s var(--ease-expo) var(--d,0s)}
+.rv.lg{transform:translate3d(0,90px,0) scale(.96)}
+.rv.fl{transform:translate3d(-90px,40px,0)}
+.rv.fr{transform:translate3d(90px,40px,0)}
+.rv.pop{transform:scale(.6) rotate(-14deg)}
+.rv.in{opacity:1;transform:none}
+/* строки заголовков выплывают из-под маски */
+.mk{display:block;overflow:hidden;padding:0 .12em .1em;margin:0 -.12em -.1em}
+.mk>span{display:block;transform:translateY(108%);transition:transform 1.25s var(--ease-expo) var(--d,0s)}
+.in .mk>span,.mk.in>span{transform:none}
+
+/* ============ ПЕРВЫЙ ЭКРАН ============ */
+.page{position:relative;width:1920px;height:4355px}
+.hero{position:absolute;left:195px;top:81px;width:1530px;height:713px;border-radius:22px;overflow:hidden;z-index:5;
+  isolation:isolate;transform:translateZ(0)}
+.hero .L{position:absolute;inset:0}
+.geo-wrap{position:absolute;inset:-14px;will-change:transform}          /* слой мыши для геометрии */
+.gl{position:absolute;left:14px;top:14px;width:1530px;height:713px;opacity:0;will-change:transform,opacity}
+.gl svg{display:block;width:1530px;height:713px;overflow:visible}
+.gl.is-cur{opacity:1;z-index:1}
+/* смена: старая геометрия наезжает, новая раскрывается ромбом из центральной точки */
+.gl.is-out{opacity:1;z-index:1;transform:scale(1.08);transition:transform 1.25s var(--ease-io)}
+.gl.pre{opacity:1;z-index:2;clip-path:polygon(50% 49.9%,50% 49.9%,50% 49.9%,50% 49.9%);transform:scale(1.1)}
+.gl.is-in{opacity:1;z-index:2;clip-path:polygon(50% -60%,160% 49.9%,50% 160%,-60% 49.9%);transform:none;
+  transition:clip-path 1.15s var(--ease-io),transform 1.2s var(--ease-out)}
+/* лоскуты первого появления (форма треугольников раскрывается скриптом) */
+.patch{transform-box:view-box;transform-origin:765px 356px}
+.hero:not(.go) .gl0 .patch{opacity:0}
+.hero.go .gl0 .p-top{animation:pTop 1.25s var(--ease-expo) .15s both}
+.hero.go .gl0 .p-l{animation:pL 1.25s var(--ease-expo) .25s both}
+.hero.go .gl0 .p-r{animation:pR 1.25s var(--ease-expo) .25s both}
+@keyframes pTop{from{opacity:0;transform:translateY(-70px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pL{from{opacity:0;transform:translateX(-110px) scale(.9)}to{opacity:1;transform:none}}
+@keyframes pR{from{opacity:0;transform:translateX(110px) scale(.9)}to{opacity:1;transform:none}}
+.hero:not(.go) .gl0 .p-base{opacity:0}
+.hero.go .gl0 .p-base{animation:fadeIn .7s ease both}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* сердечко */
+.heart{position:absolute;left:0;top:0;width:1530px;height:713px;z-index:6;pointer-events:none}
+.heart .hs{fill:none;stroke:#fff;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
+
+/* миска */
+.bowl{position:absolute;left:944px;top:524px;width:500px;height:480px;z-index:3;will-change:transform}
+.bowl .in{width:100%;height:100%;transition:transform 1.1s var(--ease-expo),opacity .8s ease}
+.bowl img{width:100%;height:100%;object-fit:contain}
+.hero:not(.go) .bowl .in{opacity:0;transform:translate(120px,140px) rotate(8deg)}
+.hero.go .bowl .in{transition-delay:.85s}
+.hero.s-off .bowl .in{opacity:0;transform:translate(160px,180px) rotate(10deg);transition-delay:0s;transition-duration:.8s}
+
+/* упаковки */
+.packs{position:absolute;inset:0;z-index:4;pointer-events:none}
+.pk{position:absolute;opacity:0;transform:translateY(90px) scale(.94);will-change:transform,opacity}
+.pk .m{width:100%;height:100%;will-change:transform;transform-origin:50% 85%}
+.pk img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(115,51,13,.18)) drop-shadow(0 30px 48px rgba(115,51,13,.30))}
+.pk.is-cur{opacity:1;transform:none;transition:transform 1.25s var(--ease-expo),opacity .7s ease}
+.pk.is-out{opacity:0;transform:translateY(-26px) scale(1.12);transition:transform .75s var(--ease-in),opacity .45s ease .05s}
+.pk.snap{transition:none!important}
+.pk0{left:611px;top:109px;width:318px;height:516px}
+.pk1{left:590px;top:139px;width:362px;height:486px}
+.pk2{left:670px;top:175px;width:200px;height:442px}
+
+/* зелень, томаты, капли */
+.dc{position:absolute;z-index:5;will-change:transform;pointer-events:none}
+.dc .fl{width:100%;height:100%;transition:transform 1.1s var(--ease-expo),opacity .7s ease}
+.dc .bob{width:100%;height:100%;animation:bob var(--bd,7s) ease-in-out infinite alternate}
+.dc img{width:100%;height:100%;object-fit:contain}
+.dc.back{z-index:3}
+@keyframes bob{from{transform:translateY(calc(var(--ba,4px)*-1)) rotate(calc(var(--br,3deg)*-1))}to{transform:translateY(var(--ba,4px)) rotate(var(--br,3deg))}}
+.hero:not(.go) .dc .fl,.hero.scatter .dc .fl{opacity:0;transform:translate(var(--fx),var(--fy)) scale(.45) rotate(var(--fr))}
+.hero.scatter .dc .fl{transition:transform .55s var(--ease-in),opacity .45s ease}
+
+/* текст слева */
+.txt{position:absolute;z-index:7}
+.ttl{left:60px;top:277px;font-size:44px;line-height:51px;font-weight:500;letter-spacing:-.44px;color:#fff;
+  text-shadow:0 1px 18px rgba(200,80,20,.18);white-space:nowrap}
+.ttl .ln{display:block;overflow:hidden;padding:0 30px 12px 0;margin-bottom:-12px}
+.ttl .ln span{display:block;transition:transform 1.1s var(--ease-expo),opacity .8s ease}
+.hero:not(.go) .ttl .ln span{transform:translateY(105%);opacity:0}
+.hero.go .ttl .ln:nth-child(1) span{transition-delay:.55s}
+.hero.go .ttl .ln:nth-child(2) span{transition-delay:.66s}
+.hero-btn{left:60px;top:401px;height:50px;padding:0 30px 2px;border:1px solid rgba(255,255,255,.5);font-size:17px;font-weight:500;color:#fff;
+  transition:color .45s var(--ease-out),border-color .45s,transform 1s var(--ease-expo),opacity .8s ease}
+.hero-btn::before{background:#fff}
+.hero-btn:hover{color:var(--navy);border-color:#fff}
+.hero:not(.go) .hero-btn{opacity:0;transform:translateY(22px)}
+.hero.go .hero-btn{transition-delay:0s,0s,.8s,.8s}
+.plq{left:56px;top:587px;width:300px;height:80px;border-radius:20px;background:rgba(255,255,255,.44);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);cursor:pointer;
+  transition:transform 1s var(--ease-expo),opacity .8s ease,background .4s,box-shadow .4s}
+.hero:not(.go) .plq{opacity:0;transform:translateY(26px)}
+.hero.go .plq{transition-delay:.95s,.95s,0s,0s}
+.hero.go .plq:hover{background:rgba(255,255,255,.66);box-shadow:0 12px 30px rgba(115,51,13,.12);transform:translateY(-3px);transition-delay:0s}
+.plq .ph{position:absolute;left:8px;top:8px;width:64px;height:64px;border-radius:13px;overflow:hidden}
+.plq .ph img{position:absolute;height:204.87%;left:-269.89%;top:-.18%;width:369.55%;max-width:none;transition:transform .8s var(--ease-out);transform-origin:83% 25%}
+.plq:hover .ph img{transform:scale(1.12)}
+.plq .k{position:absolute;left:86px;top:13.5px;font-family:PTN;font-weight:700;font-size:11px;line-height:11px;letter-spacing:1.32px;color:#9C8044;white-space:nowrap}
+.plq .t{position:absolute;left:86px;top:31.5px;font-weight:600;font-size:15px;line-height:17px;color:var(--navy);white-space:nowrap}
+
+/* точки */
+.pill{position:absolute;z-index:7;left:calc(50% + 5px);top:674px;height:25px;transform:translateX(-50%);padding:0 13px;display:flex;align-items:center;gap:7px;
+  border-radius:12.5px;background:rgba(255,255,255,.34);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);transition:opacity .8s ease 1.2s}
+.hero:not(.go) .pill{opacity:0}
+.dot{position:relative;width:7px;height:7px;border-radius:3.5px;background:rgba(11,45,107,.25);overflow:hidden;cursor:pointer;
+  transition:width .6s var(--ease-out),background .3s}
+.dot:hover{background:rgba(11,45,107,.45)}
+.dot::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--navy);transform:scaleX(0);transform-origin:left}
+.dot.on{width:24px}
+.dot.on::after{animation:fill var(--dur,6.5s) linear forwards}
+.dot.on.paused::after{animation-play-state:paused}
+@keyframes fill{to{transform:scaleX(1)}}
+
+/* ============ С ЧИСТЫМ СЕРДЦЕМ ============ */
+.px{position:absolute;will-change:transform}
+.px>.rv,.px>div{width:100%;height:100%}
+.px img{width:100%;height:100%;object-fit:contain}
+.big{position:absolute;left:960px;top:950px;transform:translateX(-50%);text-align:center;white-space:nowrap;z-index:2;
+  font-family:TTX;font-weight:700;font-size:138.483px;line-height:132.514px;letter-spacing:-2.3876px;color:var(--blue)}
+.sub{position:absolute;left:0;width:1920px;top:1279px;text-align:center;white-space:nowrap;
+  font-size:21px;line-height:27px;font-weight:400;color:rgba(11,45,107,.7)}
+.lines{position:absolute;left:0;top:1352px;width:1920px;height:210px;overflow:visible;pointer-events:none}
+.lines .dash{fill:none;stroke:#E2B95E;stroke-linecap:round}
+.lines .route{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01}
+.lines .dia{transform-box:fill-box;transform-origin:50% 50%;transform:scale(0) rotate(-90deg);opacity:0;
+  transition:transform .7s cubic-bezier(.34,1.56,.64,1),opacity .3s ease}
+.lines.in .dia{transform:none;opacity:1}
+.th{position:absolute;white-space:nowrap}
+.th b{display:block;font-weight:600;font-size:18px;line-height:18px;color:var(--navy)}
+.th span{display:block;margin-top:8px;font-size:14px;line-height:17.5px;color:rgba(11,45,107,.6)}
+
+/* ============ НОВИНКИ ============ */
+.h2{position:absolute;left:960px;transform:translateX(-50%);font-family:TTX;font-weight:600;font-size:48px;line-height:56px;
+  letter-spacing:-1.12px;color:var(--blue);white-space:nowrap;text-align:center}
+.card{position:absolute;cursor:pointer}
+.card .box{position:absolute;inset:0;border-radius:18px;overflow:hidden;isolation:isolate;transform:translateZ(0)}
+.card .bg{position:absolute;inset:0}
+.card svg{position:absolute;left:0;top:0;overflow:visible}
+.card .pt{transition:transform .9s var(--ease-out)}
+.card .mute{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12) 50%,rgba(255,255,255,.3));transition:opacity .6s ease}
+.card .pak{position:absolute;transform-origin:50% 92%;transition:transform .9s var(--ease-out)}
+.card .pak img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 5px 10px rgba(115,51,13,.09)) drop-shadow(0 20px 34px rgba(115,51,13,.18))}
+.card.c .pak img{filter:drop-shadow(0 5px 10px rgba(115,51,13,.16)) drop-shadow(0 20px 34px rgba(115,51,13,.32))}
+.tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
+  font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
+.tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
+/* ховер: лоскуты расходятся, упаковка чуть крупнее */
+.card:hover .p-t{transform:translateY(-11px)}
+.card:hover .p-l{transform:translate(-13px,7px)}
+.card:hover .p-r{transform:translate(13px,7px)}
+.card:hover .pak{transform:translateY(-6px) scale(1.06)}
+.card:hover .mute{opacity:.45}
+.card:hover .tag{transform:translateX(-50%) translateY(-2px)}
+.card:hover .tag img{transform:rotate(180deg)}
+.cap{position:absolute;width:400px;margin-left:-200px;text-align:center;white-space:nowrap}
+.cap b{display:block;font-weight:600;font-size:18px;line-height:21.6px;color:var(--navy);transition:color .4s}
+.cap span{display:block;margin-top:8.4px;font-family:PTN;font-weight:700;font-size:12px;line-height:12px;letter-spacing:1.44px;color:#9C8044}
+
+/* ============ ПРОДУКЦИЯ ============ */
+.prod-bg{position:absolute;left:0;top:3046px;width:1920px;height:896px;
+  background:linear-gradient(180deg,#fff 0%,#fefefe 8.14%,#fdfcf8 28.84%,#fefaf4 38.49%,#fdf8ec 45%,#fdf1e2 51.4%,#ffeedb 57.9%,#feecd3 64.3%,#fceedb 70.8%,#fdf2e1 78.84%,#fdf2e1 100%)}
+.cat{position:absolute;cursor:pointer}
+.cat .sc{position:absolute;transform-origin:50% 88%;transition:transform 1s var(--ease-out)}
+.cat .sc img{width:100%;height:100%;object-fit:contain}
+.cat .glow{position:absolute;left:8%;right:8%;bottom:4%;height:48%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,206,120,.55),rgba(255,206,120,0));opacity:0;transform:scale(.8);transition:opacity .8s ease,transform 1s var(--ease-out)}
+.cat:hover .sc{transform:scale(1.045) translateY(-4px)}
+.cat:hover .glow{opacity:1;transform:scale(1.05)}
+.cat .nm{position:absolute;transform:translateX(-50%);text-align:center;font-weight:500;color:var(--navy)}
+.cat .btn{position:absolute}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .hero .ttl .ln span,.hero .hero-btn,.hero .plq,.hero .pill,.hero .dc .fl,.hero .bowl .in,.hero .gl0 .patch,.rv,.mk>span,.lines .dia{opacity:1!important;transform:none!important}
+  .heart .hs,.lines .route{stroke-dashoffset:0!important}
+  .hd-in{opacity:1!important;transform:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ШАПКА -->
+<header class="hd" id="hd">
+  <div class="hd-bar" id="hdBar"></div>
+  <div class="hd-in">
+    <nav class="hd-l" id="hdL">
+      <a class="nav">Продукция<img class="chev" src="head_chevron.svg" alt=""></a>
+      <a class="nav">О бренде</a>
+      <a class="nav">Рецепты</a>
+    </nav>
+    <a class="hd-logo" id="hdLogo"><img src="head_logo.svg" alt="СИТНО"></a>
+    <div class="hd-r" id="hdR">
+      <a class="nav">Полезное</a>
+      <a class="nav">Контакты</a>
+      <span class="srch"><img src="head_search.svg" alt=""></span>
+      <a class="btn btn-buy">Где купить</a>
+    </div>
+  </div>
+</header>
+
+<main class="page">
+
+<!-- ================= ПЕРВЫЙ ЭКРАН ================= -->
+<section class="hero" id="hero">
+  <div class="L geo-wrap" id="geoWrap"></div>
+
+  <!-- сердечко «маркером»: прорисовка маской по осевой линии -->
+  <svg class="heart" viewBox="0 0 1530 713" aria-hidden="true">
+    <defs>
+      <mask id="hm" maskUnits="userSpaceOnUse" x="0" y="0" width="1530" height="713">
+        <path class="hs" id="hs1" pathLength="1" d="M431.7 383.5 L429.5 382.6 L425.1 380.8 L420.5 378.8 L415.8 376.8 L410.9 374.8 L405.9 372.8 L400.9 370.7 L396.0 368.6 L391.1 366.3 L386.3 364.0 L381.7 361.7 L377.2 359.3 L372.9 357.0 L368.8 354.7 L365.0 352.4 L361.5 350.2 L358.4 348.0 L355.6 345.9 L353.3 343.8 L351.7 342.0 L350.8 340.5 L350.2 339.2 L350.0 338.0 L349.9 336.8 L350.4 335.1 L351.3 333.4 L352.4 332.3 L353.7 331.4 L355.1 330.7 L356.6 330.1 L358.2 329.6 L360.2 329.1 L362.3 328.7 L364.5 328.3 L366.8 328.0 L369.2 327.7 L371.7 327.4 L374.2 327.2 L376.8 327.0 L379.3 326.8 L381.5 326.6 L383.6 326.5 L385.7 326.4 L387.8 326.3 L389.9 326.2 L392.0 326.2 L394.1 326.1 L396.2 326.1 L398.4 326.1 L400.5 326.1 L402.6 326.1 L404.7 326.1 L406.7 326.2 L408.8 326.3 L410.9 326.4 L412.9 326.5 L414.9 326.6 L416.9 326.8 L418.9 327.0 L420.4 327.0 L421.0 326.9 L421.0 326.8 L421.0 326.7"/>
+        <path class="hs" id="hs2" pathLength="1" d="M413.3 326.6 L412.6 324.9 L411.3 321.6 L410.3 318.2 L409.3 314.9 L408.5 311.5 L407.8 308.2 L407.2 304.9 L406.8 301.6 L406.4 298.4 L406.2 295.3 L406.2 292.3 L406.3 289.4 L406.7 286.7 L407.1 284.0 L407.8 281.6 L408.6 279.3 L409.6 277.2 L410.8 275.4 L412.2 273.7 L413.7 272.3 L415.4 271.1 L417.1 270.1 L419.0 269.2 L420.9 268.4 L422.8 267.8 L424.8 267.2 L426.9 266.8 L429.0 266.5 L431.2 266.3 L433.4 266.1 L435.7 266.0 L437.9 266.1 L440.3 266.1 L442.6 266.3 L445.0 266.5 L447.3 266.7 L449.7 267.0 L452.1 267.4 L454.5 267.8 L457.2 268.3 L460.2 269.1 L463.4 270.1 L466.4 271.1 L469.2 272.3 L471.8 273.5 L474.1 274.9 L476.3 276.3 L478.3 277.8 L480.0 279.3 L481.6 281.0 L483.0 282.6 L484.2 284.4 L485.1 286.1 L485.9 287.8 L486.5 289.7 L487.0 291.7 L487.3 293.7 L487.4 295.7 L487.4 297.7 L487.1 300.0 L486.8 302.7 L486.2 305.7 L485.5 308.7 L484.7 311.6 L483.8 314.6 L482.6 317.6 L481.4 320.5 L480.0 323.4 L478.5 326.3 L476.9 329.1 L475.1 332.0 L473.2 334.7 L471.1 337.5 L469.0 340.2 L466.8 342.8 L464.5 345.4 L462.1 348.0 L459.6 350.5 L457.0 353.0 L455.1 354.9 L454.5 355.7 L454.6 355.8 L454.7 355.9"/>
+      </mask>
+    </defs>
+    <path d="M433.913 384.122L432.651 383.289L431.279 382.631L429.879 381.972L428.451 381.304L426.996 380.636L425.513 379.968L424.012 379.282L422.492 378.605L420.945 377.919L419.389 377.224L417.805 376.538L416.211 375.851L414.6 375.165L412.97 374.479L411.339 373.802L409.691 373.116L408.033 372.439L406.375 371.753L404.718 371.067L403.051 370.38L401.384 369.685L399.726 368.981L398.068 368.276L396.42 367.563L394.78 366.84L393.15 366.099L391.529 365.358L389.927 364.608L388.333 363.848L386.759 363.08L385.193 362.302L383.646 361.525L382.117 360.738L380.606 359.951L379.114 359.164L377.641 358.387L376.195 357.6L374.767 356.822L373.358 356.054L371.977 355.294L370.614 354.535L369.288 353.794L367.98 353.053L366.7 352.321L365.456 351.598L364.25 350.885L363.071 350.18L361.929 349.476L360.824 348.781L359.774 348.058L358.798 347.317L357.868 346.576L356.983 345.835L356.155 345.094L355.39 344.353L354.672 343.621L354.027 342.88L353.438 342.157L352.922 341.434L352.535 340.711L352.425 340.181L352.268 339.696L352.157 339.229L352.084 338.79L352.056 338.379V338.003L352.102 337.656L352.167 337.354L352.259 337.079L352.36 336.832L352.471 336.622L352.572 336.43L352.682 336.247L352.793 336.073L352.913 335.899L353.032 335.707L353.161 335.515L353.309 335.314L353.484 335.094L353.677 334.875L353.907 334.637L354.156 334.399L354.441 334.161L354.764 333.914L355.105 333.676L355.482 333.438L355.887 333.2L356.32 332.972L356.781 332.743L357.269 332.523L357.775 332.313L358.319 332.112L358.871 331.92L359.452 331.727L360.059 331.544L360.676 331.371L361.321 331.206L361.984 331.041L362.657 330.895L363.357 330.749L364.066 330.611L364.784 330.474L365.53 330.346L366.285 330.227L367.05 330.117L367.823 330.007L368.615 329.898L369.417 329.797L370.227 329.696L371.047 329.596L371.876 329.504L372.714 329.413L373.552 329.33L374.399 329.239L375.256 329.157L376.121 329.065L376.987 328.983L377.853 328.901L378.728 328.818L379.566 328.708L380.21 328.635L380.901 328.599L381.592 328.553L382.283 328.516L382.983 328.471L383.673 328.425L384.373 328.388L385.073 328.342L385.773 328.306L386.464 328.26L387.164 328.224L387.864 328.187L388.564 328.141L389.264 328.105L389.964 328.068L390.673 328.031L391.373 327.995L392.073 327.967L392.773 327.931L393.472 327.903L394.172 327.867L394.872 327.839L395.572 327.812L396.272 327.794L396.972 327.766L397.672 327.748L398.372 327.729L399.072 327.711L399.763 327.693L400.463 327.684L401.163 327.665L401.853 327.656H402.544L403.244 327.647H403.935H404.625H405.316H406.007L406.698 327.656L407.379 327.665L408.07 327.675L408.751 327.684L409.433 327.693L410.115 327.711L410.787 327.72L411.468 327.739L412.141 327.757L412.822 327.775L413.494 327.794L414.158 327.812L414.83 327.839L415.493 327.858L416.156 327.876L416.819 327.885L417.482 327.903L418.136 327.912H418.79L419.444 327.903L420.098 327.867L420.77 327.547L420.954 327.528L421.111 327.437L421.221 327.299L421.268 327.126L421.249 326.952L421.166 326.796L421.028 326.687L420.853 326.632L420.236 326.202L419.601 326.064L418.947 325.945L418.302 325.845L417.648 325.753L416.985 325.671L416.331 325.589L415.668 325.506L414.996 325.433L414.333 325.36L413.66 325.287L412.979 325.223L412.306 325.159L411.625 325.095L410.943 325.031L410.253 324.976L409.571 324.921L408.88 324.866L408.19 324.82L407.499 324.774L406.799 324.729L406.108 324.683L405.408 324.646L404.708 324.61L404.008 324.573L403.299 324.537L402.599 324.509L401.89 324.482L401.19 324.463L400.481 324.436L399.772 324.418L399.063 324.409L398.354 324.39L397.644 324.381L396.935 324.372H396.226L395.517 324.363H394.799H394.09L393.38 324.372L392.671 324.381H391.962L391.253 324.399L390.544 324.409L389.835 324.418L389.125 324.436L388.416 324.454L387.707 324.473L387.007 324.491L386.298 324.518L385.598 324.537L384.889 324.564L384.189 324.582L383.489 324.61L382.789 324.637L382.089 324.665L381.398 324.692L380.699 324.72L380.008 324.747H379.271L378.368 324.802L377.494 324.866L376.619 324.939L375.753 325.003L374.887 325.076L374.021 325.15L373.165 325.214L372.308 325.287L371.461 325.36L370.623 325.433L369.785 325.506L368.947 325.58L368.127 325.662L367.308 325.744L366.497 325.827L365.696 325.918L364.904 326.01L364.121 326.101L363.347 326.202L362.574 326.311L361.828 326.43L361.082 326.549L360.345 326.668L359.627 326.805L358.917 326.943L358.217 327.089L357.527 327.254L356.854 327.418L356.191 327.592L355.547 327.784L354.911 327.986L354.285 328.196L353.668 328.425L353.069 328.672L352.489 328.937L351.918 329.221L351.356 329.523L350.813 329.852L350.288 330.218L349.781 330.602L349.293 331.032L348.833 331.499L348.409 332.002L348.031 332.542L347.7 333.127L347.424 333.749L347.212 334.399L347.074 335.076L347 335.762V336.439L347.074 337.125L347.212 337.784L347.396 338.433L347.635 339.056L347.921 339.659L348.234 340.254L348.593 340.821L348.971 341.388L349.395 341.946L349.975 342.532L350.739 343.246L351.476 343.941L352.24 344.627L353.051 345.313L353.907 346.008L354.81 346.695L355.74 347.381L356.716 348.076L357.739 348.771L358.788 349.467L359.866 350.189L360.962 350.949L362.095 351.708L363.264 352.458L364.471 353.218L365.705 353.977L366.985 354.745L368.284 355.505L369.619 356.282L370.973 357.051L372.354 357.838L373.764 358.615L375.191 359.411L376.646 360.198L378.12 361.003L379.612 361.799L381.131 362.604L382.66 363.409L384.207 364.214L385.782 365.01L387.357 365.806L388.96 366.593L390.571 367.371L392.202 368.139L393.841 368.898L395.489 369.639L397.147 370.371L398.814 371.094L400.49 371.799L402.166 372.494L403.833 373.18L405.51 373.857L407.177 374.525L408.844 375.184L410.492 375.842L412.141 376.492L413.771 377.141L415.392 377.791L417.003 378.44L418.587 379.081L420.162 379.721L421.719 380.362L423.257 381.002L424.776 381.633L426.278 382.265L427.751 382.878L429.206 383.481L430.643 384.058L432.071 384.616L433.544 384.963L433.719 385L433.894 384.973L434.051 384.872L434.152 384.726L434.189 384.552L434.152 384.378L434.06 384.222L433.913 384.122ZM414.038 328.077L414.065 326.815L413.78 325.68L413.467 324.555L413.145 323.439L412.831 322.313L412.527 321.188L412.224 320.072L411.929 318.947L411.643 317.821L411.367 316.705L411.1 315.589L410.842 314.464L410.593 313.348L410.354 312.241L410.133 311.125L409.921 310.027L409.718 308.92L409.525 307.822L409.35 306.733L409.184 305.645L409.037 304.565L408.899 303.495L408.779 302.424L408.669 301.372L408.576 300.32L408.503 299.286L408.438 298.253L408.392 297.237L408.365 296.231L408.355 295.243V294.255L408.374 293.294L408.42 292.333L408.475 291.4L408.54 290.476L408.632 289.57L408.742 288.683L408.871 287.814L409.009 286.963L409.166 286.131L409.341 285.316L409.534 284.53L409.746 283.761L409.967 283.02L410.207 282.297L410.464 281.593L410.732 280.925L411.017 280.275L411.321 279.653L411.625 279.05L411.947 278.482L412.279 277.933L412.629 277.412L412.979 276.918L413.338 276.442L413.716 275.994L414.093 275.573L414.489 275.161L414.894 274.786L415.318 274.411L415.797 274.036L416.294 273.67L416.792 273.322L417.307 272.984L417.823 272.655L418.357 272.334L418.891 272.033L419.435 271.749L419.987 271.465L420.558 271.2L421.129 270.944L421.71 270.697L422.29 270.468L422.888 270.249L423.496 270.038L424.113 269.837L424.73 269.654L425.366 269.48L426.001 269.306L426.646 269.16L427.3 269.013L427.963 268.876L428.626 268.757L429.308 268.638L429.989 268.538L430.68 268.446L431.371 268.364L432.08 268.291L432.789 268.227L433.498 268.172L434.216 268.126L434.944 268.089L435.681 268.053L436.418 268.035L437.154 268.025L437.9 268.016L438.646 268.025L439.402 268.035L440.157 268.053L440.921 268.08L441.686 268.117L442.45 268.153L443.224 268.199L443.997 268.254L444.771 268.309L445.554 268.382L446.327 268.446L447.11 268.529L447.893 268.611L448.676 268.702L449.468 268.794L450.251 268.895L451.043 268.995L451.826 269.114L452.608 269.224L453.4 269.343L454.183 269.471L454.975 269.599L455.758 269.727L456.513 269.809L457.646 270.02L458.76 270.276L459.856 270.541L460.934 270.807L461.984 271.09L463.006 271.383L464.01 271.685L464.995 272.005L465.963 272.325L466.902 272.655L467.823 273.002L468.725 273.35L469.6 273.707L470.457 274.082L471.295 274.457L472.105 274.841L472.897 275.244L473.671 275.646L474.426 276.058L475.163 276.479L475.835 276.973L476.462 277.485L477.069 278.007L477.65 278.537L478.212 279.077L478.746 279.617L479.252 280.166L479.731 280.715L480.192 281.273L480.634 281.831L481.048 282.389L481.435 282.956L481.803 283.523L482.144 284.09L482.466 284.658L482.77 285.234L483.047 285.81L483.305 286.378L483.535 286.954L483.756 287.53L483.949 288.107L484.133 288.683L484.29 289.259L484.437 289.845L484.557 290.421L484.668 290.998L484.76 291.583L484.833 292.16L484.898 292.745L484.944 293.331L484.971 293.925L484.981 294.511V295.105L484.971 295.709L484.944 296.304L484.898 296.917L484.833 297.521L484.769 298.134L484.677 298.756L484.594 299.442L484.483 300.439L484.354 301.381L484.198 302.333L484.041 303.284L483.866 304.236L483.673 305.187L483.461 306.139L483.24 307.09L483.01 308.042L482.761 308.993L482.494 309.945L482.218 310.896L481.923 311.847L481.61 312.799L481.288 313.75L480.956 314.693L480.606 315.644L480.238 316.596L479.86 317.538L479.464 318.489L479.059 319.432L478.635 320.383L478.202 321.325L477.751 322.259L477.281 323.201L476.802 324.143L476.314 325.076L475.808 326.01L475.283 326.943L474.749 327.867L474.205 328.791L473.643 329.715L473.063 330.639L472.474 331.554L471.875 332.468L471.258 333.374L470.632 334.289L469.996 335.195L469.342 336.091L468.679 336.988L468.007 337.884L467.316 338.781L466.616 339.668L465.916 340.556L465.198 341.443L464.471 342.322L463.734 343.2L462.988 344.078L462.233 344.956L461.477 345.835L460.713 346.704L459.939 347.573L459.156 348.451L458.374 349.32L457.591 350.199L456.808 351.077L456.025 351.973L455.261 352.87L454.515 353.812L454.156 355.157L454.054 355.304L454.008 355.477L454.045 355.66L454.137 355.807L454.285 355.907L454.46 355.953L454.635 355.916L454.791 355.825L456.163 355.532L457.158 354.828L458.097 354.078L459.028 353.309L459.93 352.531L460.823 351.736L461.708 350.93L462.583 350.116L463.448 349.293L464.296 348.46L465.143 347.619L465.972 346.777L466.801 345.926L467.611 345.066L468.422 344.206L469.214 343.328L469.996 342.45L470.761 341.562L471.525 340.666L472.271 339.769L473.008 338.863L473.726 337.949L474.435 337.024L475.135 336.1L475.817 335.167L476.489 334.234L477.143 333.283L477.779 332.331L478.405 331.38L479.022 330.41L479.611 329.449L480.192 328.471L480.763 327.492L481.306 326.513L481.84 325.525L482.356 324.537L482.853 323.539L483.341 322.542L483.811 321.545L484.262 320.539L484.695 319.523L485.119 318.517L485.524 317.501L485.902 316.486L486.279 315.47L486.629 314.455L486.961 313.43L487.283 312.405L487.587 311.381L487.873 310.356L488.14 309.322L488.388 308.298L488.628 307.264L488.84 306.239L489.042 305.206L489.226 304.172L489.383 303.138L489.53 302.095L489.659 301.061L489.779 300.073L489.88 299.378L489.936 298.628L489.982 297.877L490 297.127L489.991 296.386L489.972 295.654L489.917 294.922L489.853 294.191L489.761 293.468L489.641 292.745L489.503 292.031L489.337 291.327L489.153 290.632L488.941 289.936L488.711 289.25L488.462 288.573L488.186 287.905L487.891 287.247L487.569 286.597L487.228 285.957L486.859 285.316L486.473 284.694L486.067 284.081L485.644 283.477L485.193 282.883L484.723 282.297L484.235 281.721L483.728 281.154L483.203 280.596L482.651 280.047L482.089 279.516L481.499 278.985L480.892 278.464L480.265 277.961L479.621 277.458L478.957 276.964L478.267 276.488L477.567 276.012L476.839 275.555L476.112 275.079L475.403 274.558L474.666 274.045L473.901 273.533L473.118 273.039L472.299 272.554L471.47 272.078L470.604 271.612L469.72 271.154L468.818 270.715L467.878 270.285L466.92 269.864L465.944 269.453L464.94 269.059L463.909 268.675L462.859 268.3L461.781 267.943L460.685 267.605L459.562 267.266L458.411 266.946L457.222 266.607L456.384 266.388L455.583 266.232L454.782 266.086L453.981 265.93L453.179 265.793L452.369 265.656L451.568 265.519L450.766 265.391L449.956 265.263L449.155 265.144L448.353 265.034L447.543 264.924L446.742 264.814L445.94 264.714L445.139 264.622L444.338 264.54L443.537 264.457L442.735 264.384L441.934 264.311L441.142 264.247L440.35 264.192L439.558 264.146L438.766 264.101L437.983 264.064L437.2 264.037L436.418 264.018L435.635 264H434.852H434.078L433.314 264.018L432.54 264.037L431.776 264.064L431.011 264.11L430.247 264.156L429.492 264.22L428.737 264.284L427.991 264.366L427.245 264.457L426.499 264.558L425.762 264.677L425.025 264.805L424.288 264.942L423.561 265.098L422.842 265.263L422.124 265.445L421.406 265.647L420.697 265.857L419.987 266.086L419.287 266.324L418.587 266.58L417.897 266.864L417.215 267.156L416.543 267.467L415.871 267.797L415.208 268.144L414.544 268.51L413.9 268.904L413.264 269.306L412.629 269.736L411.993 270.194L411.358 270.688L410.732 271.227L410.133 271.804L409.562 272.408L409.028 273.048L408.521 273.716L408.052 274.411L407.6 275.134L407.186 275.875L406.799 276.643L406.44 277.43L406.108 278.235L405.795 279.068L405.519 279.909L405.261 280.779L405.031 281.657L404.819 282.553L404.635 283.459L404.478 284.392L404.331 285.325L404.211 286.286L404.119 287.247L404.045 288.226L403.99 289.223L403.953 290.22L403.935 291.236V292.26L403.962 293.294L403.999 294.337L404.064 295.389L404.137 296.45L404.229 297.511L404.34 298.591L404.469 299.671L404.616 300.759L404.773 301.848L404.948 302.946L405.141 304.053L405.344 305.16L405.565 306.267L405.795 307.383L406.044 308.499L406.302 309.624L406.578 310.75L406.863 311.866L407.158 312.991L407.471 314.125L407.794 315.251L408.134 316.376L408.484 317.501L408.844 318.627L409.221 319.743L409.608 320.868L410.013 321.984L410.428 323.1L410.86 324.207L411.312 325.305L411.791 326.394L412.316 327.464L413.181 328.397L413.273 328.553L413.421 328.653L413.596 328.699L413.771 328.663L413.927 328.571L414.029 328.425L414.065 328.251L414.038 328.077Z" fill="#fff" fill-opacity=".6" mask="url(#hm)"/>
+  </svg>
+
+  <div class="bowl"><div class="in"><img src="hero_bowl.webp" alt=""></div></div>
+
+  <div class="packs" id="packs">
+    <div class="pk pk0"><div class="m"><img src="hero_pack_pasta.webp" alt="Паста СИТНО"></div></div>
+    <div class="pk pk1"><div class="m"><img src="cards_bread.webp" alt="Хлеб приуральский"></div></div>
+    <div class="pk pk2"><div class="m"><img src="cards_ham.webp" alt="Ветчина куриная"></div></div>
+  </div>
+
+  <!-- декор: x,y,w,h — из макета; d — глубина для мыши -->
+  <div class="dc back" data-r="392,43,102,76"  data-d="1.3" style="--bd:7.5s;--br:4deg"><div class="fl"><div class="bob"><img src="hero_basil1.png" alt=""></div></div></div>
+  <div class="dc back" data-r="562,33,66,62"   data-d="1.1" style="--bd:6.2s;--br:6deg"><div class="fl"><div class="bob"><img src="hero_tomato1.png" alt=""></div></div></div>
+  <div class="dc back" data-r="630,36,86,72"   data-d="1.4" style="--bd:8.1s"><div class="fl"><div class="bob"><img src="hero_basil2.png" alt=""></div></div></div>
+  <div class="dc" data-r="1074,428,106,74" data-d="1.2" style="--bd:7.2s;--br:4deg"><div class="fl"><div class="bob"><img src="hero_basil3.png" alt=""></div></div></div>
+  <div class="dc" data-r="1244,444,70,65"  data-d="1.0" style="--bd:6.6s;--br:5deg"><div class="fl"><div class="bob"><img src="hero_tomato2.png" alt=""></div></div></div>
+  <div class="dc" data-r="1308,432,90,75"  data-d="1.35" style="--bd:7.9s"><div class="fl"><div class="bob"><img src="hero_basil4.png" alt=""></div></div></div>
+  <div class="dc back" data-r="527,119,13,11" data-d=".7" style="--bd:5.5s;--ba:3px"><div class="fl"><div class="bob"><img src="hero_drop1.svg" alt=""></div></div></div>
+  <div class="dc back" data-r="399,38,7,6"    data-d=".6" style="--bd:5s;--ba:3px"><div class="fl"><div class="bob"><img src="hero_drop2.svg" alt=""></div></div></div>
+  <div class="dc" data-r="1214,413,12,13" data-d=".8" style="--bd:5.8s;--ba:3px"><div class="fl"><div class="bob"><img src="hero_drop3.svg" alt=""></div></div></div>
+  <div class="dc" data-r="1081,509,6,5"   data-d=".6" style="--bd:5.2s;--ba:3px"><div class="fl"><div class="bob"><img src="hero_drop4.svg" alt=""></div></div></div>
+  <div class="dc front" data-r="894,534,84,94" data-d="1.6" style="--bd:6.8s;--br:5deg;z-index:6"><div class="fl"><div class="bob"><img src="hero_basil5.png" alt=""></div></div></div>
+  <div class="dc front" data-r="852,630,88,69" data-d="1.8" style="--bd:7.4s;--br:4deg;z-index:6"><div class="fl"><div class="bob"><img src="hero_basil6.png" alt=""></div></div></div>
+
+  <h1 class="txt ttl"><span class="ln"><span>Еда, сделанная</span></span><span class="ln"><span>с чистым сердцем</span></span></h1>
+  <a class="txt btn hero-btn">Узнать больше</a>
+  <a class="txt plq">
+    <span class="ph"><img src="hero_recipe.webp" alt=""></span>
+    <span class="k">РЕЦЕПТ ДНЯ · 20 МИНУТ</span>
+    <span class="t">Паста с томатами<br>и базиликом</span>
+  </a>
+  <div class="pill" id="pill"></div>
+</section>
+
+<!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
+<!-- px — слой параллакса (data-k — скорость; data-cy — центр блока: когда он посередине окна, всё стоит как в макете), внутри rv — появление -->
+<div class="px" style="left:538px;top:892px;width:172px;height:193px;z-index:1" data-k=".13" data-rot=".007" data-cy="1375">
+  <div class="rv pop" data-t="#big" style="--d:.25s"><img src="s2_fus_l.webp" alt=""></div></div>
+<h2 class="big" id="big"><span class="mk" style="--d:0s"><span>С ЧИСТЫМ</span></span><span class="mk" style="--d:.12s"><span>СЕРДЦЕМ</span></span></h2>
+<div class="px" style="left:1214px;top:1038px;width:262px;height:297px;z-index:3" data-k=".2" data-rot="-.008" data-cy="1375">
+  <div class="rv pop" data-t="#big" style="--d:.4s"><img src="s2_fus_r.webp" alt=""></div></div>
+<div class="px" style="left:740px;top:1156px;width:118px;height:104px;z-index:3" data-k=".14" data-cy="1375">
+  <div class="rv pop" data-t="#big" style="--d:.5s"><img src="s2_tomato.webp" alt="" style="object-fit:cover;filter:drop-shadow(0 10px 16px rgba(115,51,13,.22))"></div></div>
+<p class="sub rv" data-t="#big" style="--d:.55s" id="sub">от семейного завтрака<br>до тёплого ужина в кругу близких</p>
+
+<svg class="lines" id="lines" viewBox="0 0 1920 210" aria-hidden="true">
+  <defs>
+    <mask id="lm" maskUnits="userSpaceOnUse" x="0" y="0" width="1920" height="210">
+      <path class="route" id="r1"/><path class="route" id="r2"/><path class="route" id="r3"/>
+    </mask>
+  </defs>
+  <g mask="url(#lm)">
+    <path class="dash" id="l1" d="M912 10C911.732 10.419 911.458 10.8342 911.177 11.2455M739.5 133.5C739.636 133.01 739.776 132.524 739.92 132.041M742.179 125.453C742.545 124.514 742.927 123.588 743.322 122.675M746.367 116.408C746.84 115.532 747.328 114.668 747.83 113.817M751.626 107.968C752.205 107.153 752.798 106.351 753.404 105.561M757.864 100.205C758.532 99.4647 759.211 98.736 759.903 98.0181M764.917 93.1733C765.656 92.5077 766.406 91.852 767.165 91.2058M772.614 86.8545C773.41 86.2575 774.213 85.6692 775.026 85.0892M780.804 81.1843C781.643 80.6471 782.489 80.1173 783.342 79.5945M789.364 76.0745C790.231 75.5909 791.103 75.1133 791.981 74.6415M798.179 71.4408C799.072 70.9977 799.968 70.5597 800.868 70.1263M807.191 67.181C808.098 66.7714 809.009 66.3656 809.922 65.9635M816.332 63.2106C817.251 62.8253 818.171 62.443 819.093 62.0633M825.56 59.4439C826.485 59.0747 827.411 58.7074 828.337 58.3419M834.833 55.7988C835.764 55.4367 836.694 55.0756 837.623 54.7152M844.126 52.1898C845.057 51.8271 845.986 51.4645 846.912 51.1016M853.4 48.532C854.325 48.1607 855.246 47.7884 856.163 47.4148M862.603 44.7346C863.527 44.3403 864.447 43.9439 865.36 43.5449M871.719 40.6738C872.621 40.2517 873.516 39.826 874.403 39.3964M880.624 36.244C881.515 35.77 882.396 35.2907 883.267 34.8056M889.27 31.2561C890.115 30.7243 890.947 30.1852 891.766 29.6383M897.431 25.5559C898.222 24.9383 898.996 24.3109 899.754 23.6731M904.857 18.9379C905.558 18.218 906.238 17.4854 906.896 16.7394"/>
+    <path class="dash" id="l2" d="M960 16V17.65M960 60V58.35M960 25.35V28.65M960 36.35V39.65M960 47.35V50.65"/>
+    <path class="dash" id="l3" d="M1008 10C1008.4 10.2804 1008.81 10.5593 1009.22 10.8368M1288 176.5C1288 175.979 1288 175.46 1287.99 174.944M1015.26 14.6278C1016.11 15.1276 1016.97 15.6227 1017.85 16.1134M1024.14 19.4468C1025.03 19.8933 1025.93 20.3361 1026.84 20.7755M1033.3 23.7583C1034.21 24.1624 1035.14 24.5637 1036.07 24.9624M1042.64 27.6767C1043.57 28.0473 1044.51 28.4158 1045.46 28.7822M1052.12 31.2909C1053.06 31.6351 1054 31.9778 1054.96 32.3188M1061.68 34.6702C1062.63 34.9939 1063.58 35.3164 1064.54 35.6378M1071.31 37.8698C1072.26 38.1778 1073.21 38.4851 1074.17 38.7916M1080.95 40.9261C1081.92 41.2254 1082.88 41.5243 1083.86 41.8227M1090.63 43.8863C1091.61 44.18 1092.59 44.4735 1093.56 44.7668M1100.34 46.7839C1101.31 47.072 1102.29 47.3601 1103.27 47.6483M1110.06 49.6474C1111.04 49.9325 1112.01 50.218 1112.98 50.5038M1119.79 52.5021C1120.76 52.7873 1121.74 53.073 1122.71 53.3593M1129.52 55.3718C1130.49 55.6598 1131.46 55.9485 1132.43 56.2381M1139.22 58.2791C1140.19 58.5728 1141.16 58.8673 1142.13 59.163M1148.91 61.2501C1149.88 61.551 1150.85 61.8531 1151.81 62.1564M1158.58 64.3095C1159.54 64.6204 1160.5 64.9327 1161.47 65.2465M1168.2 67.4814C1169.17 67.8053 1170.12 68.1309 1171.08 68.4583M1177.78 70.7917C1178.74 71.1318 1179.69 71.474 1180.65 71.8182M1187.29 74.2685C1188.24 74.6284 1189.2 74.9906 1190.14 75.3553M1196.73 77.9484C1197.67 78.3303 1198.61 78.7149 1199.55 79.1023M1206.08 81.8722C1207.01 82.2772 1207.93 82.6852 1208.85 83.0964M1215.31 86.0747C1216.22 86.508 1217.13 86.9447 1218.03 87.3849M1224.38 90.6024C1225.28 91.0716 1226.16 91.5448 1227.05 92.022M1233.25 95.5082C1234.12 96.0192 1234.99 96.5346 1235.85 97.0546M1241.86 100.852C1242.7 101.411 1243.54 101.975 1244.37 102.544M1250.13 106.7C1250.94 107.313 1251.73 107.932 1252.52 108.557M1257.96 113.12C1258.72 113.793 1259.47 114.473 1260.2 115.16M1265.22 120.173C1265.92 120.912 1266.6 121.659 1267.26 122.413M1271.76 127.904C1272.37 128.711 1272.96 129.527 1273.54 130.351M1277.37 136.318C1277.88 137.193 1278.38 138.076 1278.85 138.969M1281.9 145.365C1282.29 146.298 1282.67 147.24 1283.03 148.192M1285.2 154.932C1285.47 155.905 1285.71 156.887 1285.94 157.879M1287.22 164.853C1287.36 165.847 1287.48 166.85 1287.58 167.862"/>
+  </g>
+  <g class="dia" style="transition-delay:.45s"><path d="M960 65L969 75.5L960 86L951 75.5L960 65Z" fill="#fff" stroke="#FCC93F"/><path d="M960 70L964 75.5L960 81L956 75.5L960 70Z" fill="#FCC93F"/></g>
+  <g class="dia" style="transition-delay:1.25s"><path d="M739 137L748 147.5L739 158L730 147.5L739 137Z" fill="#fff" stroke="#FCC93F"/><path d="M739 142L743 147.5L739 153L735 147.5L739 142Z" fill="#FCC93F"/></g>
+  <g class="dia" style="transition-delay:1.4s"><path d="M1288 179L1297 189.5L1288 200L1279 189.5L1288 179Z" fill="#fff" stroke="#FCC93F"/><path d="M1288 184L1292 189.5L1288 195L1284 189.5L1288 184Z" fill="#FCC93F"/></g>
+</svg>
+
+<div class="px" style="left:531px;top:1395px;width:196px;height:433px" data-k=".12" data-cy="1375">
+  <div class="rv lg" data-t="#lines" style="--d:1.2s"><img src="s2_kolos.webp" alt=""></div></div>
+<div class="px" style="left:838px;top:1442px;width:336px;height:178px" data-k=".05" data-cy="1375">
+  <div class="rv lg" data-t="#lines" style="--d:.5s"><img src="s2_banka.webp" alt=""></div></div>
+<div class="px" style="left:1345px;top:1480px;width:222px;height:170px" data-k=".2" data-cy="1375">
+  <div class="rv lg" data-t="#lines" style="--d:1.35s"><img src="s2_oves.webp" alt=""></div></div>
+
+<div class="th rv" data-t="#lines" style="left:652px;top:1603px;--d:1.4s"><b>От поля<br>до прилавка</b><span>Выращиваем, производим<br>и доставляем сами</span></div>
+<div class="th rv" data-t="#lines" style="left:908px;top:1670px;--d:.7s"><b>Собственное<br>сырьё</b><span>Пшеница с наших полей<br>и строгий контроль</span></div>
+<div class="th rv" data-t="#lines" style="left:1279px;top:1630px;--d:1.55s"><b>С чистым<br>сердцем</b><span>Знаем происхождение<br>и состав каждого продукта</span></div>
+<div class="abs rv" style="left:892px;top:1812px;width:135.4px"><a class="btn btn-o btn-l" style="width:135.4px">О бренде</a></div>
+
+<!-- ================= НОВИНКИ ================= -->
+<h2 class="h2" style="top:2012px" id="novT"><span class="mk"><span>НОВИНКИ</span></span></h2>
+
+<div class="card rv lg" id="cardL" data-t="#novT" style="left:353px;top:2189px;width:380px;height:483px;--d:.25s"
+     data-geo="380,483,137,242,330" data-pal="#fff3d9|#FFEDAE,#FFE189|#D8EAF9,#BFDBF4">
+  <div class="box"><div class="bg"></div>
+    <div class="pak" style="left:94px;top:105px;width:192px;height:257px"><img src="nov_bread.webp" alt="Хлеб приуральский"></div>
+    <div class="mute"></div>
+    <div class="tag" style="top:14px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
+</div>
+<div class="card c rv lg" id="cardC" data-t="#novT" style="left:727px;top:2144px;width:467px;height:575px;--d:.1s"
+     data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
+  <div class="box"><div class="bg"></div>
+    <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
+    <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
+</div>
+<div class="card rv lg" id="cardR" data-t="#novT" style="left:1187px;top:2189px;width:376px;height:483px;--d:.35s"
+     data-geo="376,483,137,242,330" data-pal="#f2f8e1|#FFEDAE,#FFE189|#E3F1C6,#CDE59F">
+  <div class="box"><div class="bg"></div>
+    <div class="pak" style="left:125px;top:101px;width:126px;height:281px"><img src="nov_ham.webp" alt="Ветчина куриная"></div>
+    <div class="mute"></div>
+    <div class="tag" style="top:14px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
+</div>
+<div class="cap rv" data-t="#novT" style="left:543px;top:2688px;--d:.6s"><b>Хлеб приуральский</b><span>НАРЕЗАННЫЙ · НАТУРАЛЬНАЯ ЗАКВАСКА</span></div>
+<div class="cap rv" data-t="#novT" style="left:960.5px;top:2734px;--d:.5s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
+<div class="cap rv" data-t="#novT" style="left:1375px;top:2688px;--d:.7s"><b>Ветчина куриная</b><span>ИЗ МЯСА ЦЫПЛЁНКА-БРОЙЛЕРА</span></div>
+<div class="abs rv" data-t="#novT" style="left:262px;top:2404px;width:55px;height:55px;--d:.8s"><a class="arr w l" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div class="abs rv" data-t="#novT" style="left:1599px;top:2404px;width:55px;height:55px;--d:.8s"><a class="arr w r" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div class="abs rv" style="left:880px;top:2832px;width:159px"><a class="btn btn-o btn-l" style="width:159px">Все новинки</a></div>
+
+<!-- ================= ПРОДУКЦИЯ ================= -->
+<div class="prod-bg"></div>
+<h2 class="h2" style="top:3078px" id="prodT"><span class="mk"><span>ПРОДУКЦИЯ</span></span></h2>
+
+<a class="cat rv fl" data-t="#prodT" style="left:100px;top:3330px;width:380px;height:370px;--d:.45s">
+  <span class="glow"></span>
+  <span class="sc" style="left:12px;top:8px;width:356px;height:253px"><img src="prod_muka.webp" alt="Мука и макароны"></span>
+  <span class="nm" style="left:195px;top:284.4px;font-size:16px;line-height:19.2px;white-space:nowrap">Мука и макароны</span>
+  <span class="btn btn-o btn-s" style="left:139.3px;top:324.2px">Смотреть</span>
+</a>
+<a class="cat rv lg" data-t="#prodT" style="left:404px;top:3152px;width:1111px;height:730px;--d:.2s">
+  <span class="glow" style="left:14%;right:14%;bottom:14%;height:40%"></span>
+  <span class="sc" style="left:0;top:0;width:1111px;height:608px"><img src="prod_hleb.webp" alt="Хлебобулочные и кондитерские изделия"></span>
+  <span class="nm" style="left:555.9px;top:618px;width:231.9px;font-size:22px;line-height:26.4px">Хлебобулочные и кондитерские изделия</span>
+  <span class="btn btn-o btn-s" style="left:500px;top:688px">Смотреть</span>
+</a>
+<a class="cat rv fr" data-t="#prodT" style="left:1452px;top:3330px;width:370px;height:370px;--d:.55s">
+  <span class="glow"></span>
+  <span class="sc" style="left:10px;top:46px;width:350px;height:220px"><img src="prod_myaso.webp" alt="Мясо птицы и яйцо"></span>
+  <span class="nm" style="left:200px;top:284.4px;font-size:16px;line-height:19.2px;white-space:nowrap">Мясо птицы и яйцо</span>
+  <span class="btn btn-o btn-s" style="left:144.3px;top:324.2px">Смотреть</span>
+</a>
+<div class="abs rv" data-t="#prodT" style="left:40px;top:3452px;width:55px;height:55px;--d:.8s"><a class="arr l" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+<div class="abs rv" data-t="#prodT" style="left:1825px;top:3452px;width:55px;height:55px;--d:.8s"><a class="arr r" style="left:0;top:0"><svg viewBox="0 0 22 22"><path d="M4 11H18M12 17L18 11L12 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+
+<!-- ================= РЕЦЕПТЫ (заголовок) ================= -->
+<h2 class="h2" style="top:4138px" id="recT"><span class="mk"><span>РЕЦЕПТЫ</span></span></h2>
+<p class="sub rv" data-t="#recT" style="top:4222px;left:756px;width:408px;white-space:normal;line-height:25px;--d:.25s">Простые рецепты из наших продуктов — как приготовили бы дома</p>
+
+</main>
+
+<script src="lenis.min.js"></script>
+<script>
+(() => {
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOutExpo = t => t >= 1 ? 1 : 1 - Math.pow(2, -10 * t);
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+/* отладка: ?shot=мс — заморозить первый экран через N мс после старта (для раскадровки) */
+const SHOT = +new URLSearchParams(location.search).get('shot') || 0;
+let frozen = false;
+const later = (fn, ms) => setTimeout(() => { if (!frozen) fn(); }, ms);
+window.__freeze = () => { frozen = true; document.getAnimations().forEach(a => a.pause()); };
+
+/* ---------- масштаб макета 1920 под ширину окна ---------- */
+let Z = 1;
+const fit = () => { Z = document.documentElement.clientWidth / 1920; document.documentElement.style.setProperty('--z', Z); };
+fit(); addEventListener('resize', fit);
+
+/* ---------- плавный скролл ---------- */
+let lenis = null;
+if (!RM && window.Lenis) { lenis = new Lenis({ lerp: .09, wheelMultiplier: .9 }); }
+
+/* ---------- твины (для формы треугольников) ---------- */
+const tweens = [];
+function tween(obj, to, dur, ease, delay = 0, onUpdate){
+  for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].obj === obj) tweens.splice(i, 1);
+  const from = {}; for (const k in to) from[k] = obj[k];
+  tweens.push({ obj, from, to, dur: dur * 1000, ease, t0: performance.now() + delay * 1000, onUpdate });
+}
+function runTweens(now){
+  if (frozen) return;
+  for (let i = tweens.length - 1; i >= 0; i--) {
+    const w = tweens[i]; if (now < w.t0) continue;
+    const p = Math.min(1, (now - w.t0) / w.dur), e = w.ease(p);
+    for (const k in w.to) w.obj[k] = w.from[k] + (w.to[k] - w.from[k]) * e;
+    w.onUpdate && w.onUpdate();
+    if (p >= 1) tweens.splice(i, 1);
+  }
+}
+
+/* ---------- геометрия слайдов ---------- */
+const SLIDES = [
+  { base:'#FEEDC7', top:['#FFE26D','#FCD64D'], side:['#FE9E60','#FC7E41'], bowl:true  }, // паста — как в макете
+  { base:'#FEF1D3', top:['#FFE26D','#FCD64D'], side:['#9FCDF3','#74B1E8'], bowl:false }, // хлеб — палитра карточки хлеба
+  { base:'#EEF6D8', top:['#FFE26D','#FCD64D'], side:['#B6DA7A','#93C656'], bowl:false }, // ветчина — палитра карточки ветчины
+];
+/* форма: e — где верхняя граница боковых треугольников встречает край (y), b — нижняя; в макете 100 и 612.
+   лоскуты продлены за край на 50 px — при наезде и движении мышью край не открывается */
+const G_FINAL = { e: 100, b: 612 }, G_NARROW = { e: 210, b: 500 }, G_WIDE = { e: 40, b: 672 };
+const geoWrap = $('#geoWrap');
+const geos = SLIDES.map((s, i) => {
+  const g = document.createElement('div');
+  g.className = 'gl gl' + i + (i === 0 ? ' is-cur' : '');
+  g.innerHTML = `<svg viewBox="0 0 1530 713" aria-hidden="true"><defs>
+    <linearGradient id="hgT${i}" x1="0" y1="0" x2="0" y2="357" gradientUnits="userSpaceOnUse"><stop stop-color="${s.top[0]}"/><stop offset="1" stop-color="${s.top[1]}"/></linearGradient>
+    <linearGradient id="hgL${i}" x1="0" y1="98" x2="0" y2="616" gradientUnits="userSpaceOnUse"><stop stop-color="${s.side[0]}"/><stop offset="1" stop-color="${s.side[1]}"/></linearGradient>
+    <linearGradient id="hgR${i}" x1="0" y1="101" x2="0" y2="624" gradientUnits="userSpaceOnUse"><stop stop-color="${s.side[0]}"/><stop offset="1" stop-color="${s.side[1]}"/></linearGradient></defs>
+    <rect class="patch p-base" x="-50" y="-50" width="1630" height="813" fill="${s.base}"/>
+    <path class="patch p-top" fill="url(#hgT${i})"/>
+    <path class="patch p-l" fill="url(#hgL${i})"/>
+    <path class="patch p-r" fill="url(#hgR${i})"/>
+  </svg>`;
+  geoWrap.appendChild(g);
+  const o = { el: g, top: $('.p-top', g), l: $('.p-l', g), r: $('.p-r', g), e: G_FINAL.e, b: G_FINAL.b };
+  o.draw = () => {
+    const k = 815 / 765, yT = (356 + (o.e - 356) * k).toFixed(2), yB = (356 + (o.b - 356) * k).toFixed(2);
+    o.top.setAttribute('d', `M-50 -50H1580V${yT}L765 356L-50 ${yT}Z`);
+    o.l.setAttribute('d', `M-50 ${yT}L765 356L-50 ${yB}Z`);
+    o.r.setAttribute('d', `M1580 ${yT}L765 356L1580 ${yB}Z`);
+  };
+  o.draw();
+  return o;
+});
+
+/* ---------- декор: стартовые смещения «от пачки» ---------- */
+const hero = $('#hero');
+const CX = 770, CY = 360;
+const decor = $$('.dc', hero).map(el => {
+  const [x, y, w, h] = el.dataset.r.split(',').map(Number);
+  Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  const dx = CX - (x + w / 2), dy = CY - (y + h / 2);
+  el.style.setProperty('--fx', (dx * .38).toFixed(0) + 'px');
+  el.style.setProperty('--fy', (dy * .38).toFixed(0) + 'px');
+  el.style.setProperty('--fr', (dx > 0 ? -28 : 28) + 'deg');
+  return { el, d: +el.dataset.d, fl: $('.fl', el), cx: x + w / 2 };
+});
+decor.forEach(o => { o.fl.style.transitionDelay = (1.05 + Math.abs(o.cx - CX) / 1400).toFixed(2) + 's'; });
+
+/* ---------- точки ---------- */
+const DUR = 6.5;
+const pill = $('#pill');
+const dots = SLIDES.map((_, i) => { const d = document.createElement('span'); d.className = 'dot'; d.style.setProperty('--dur', DUR + 's'); d.onclick = () => go(i); pill.appendChild(d); return d; });
+
+/* ---------- слайдер ---------- */
+const pks = $$('.pk', hero);
+let cur = 0, busy = false, timer = null, started = false;
+function setDot(i){ dots.forEach((d, k) => { d.classList.remove('on'); void d.offsetWidth; if (k === i) d.classList.add('on'); }); }
+function schedule(){ clearTimeout(timer); timer = later(() => { if (!document.hidden && heroVisible) go((cur + 1) % SLIDES.length); else schedule(); }, DUR * 1000); }
+
+function go(n){
+  if (n === cur || busy || !started) return;
+  busy = true;
+  const oG = geos[cur], nG = geos[n], oP = pks[cur], nP = pks[n];
+  // 1. геометрия: старая наезжает и её треугольники расходятся шире,
+  //    новая раскрывается ромбом из центра, её треугольники раскрываются из узких до макетных
+  nG.el.classList.add('pre', 'is-cur');
+  oG.el.classList.remove('is-cur'); oG.el.classList.add('is-out');
+  void nG.el.offsetWidth;
+  nG.el.classList.add('is-in'); nG.el.classList.remove('pre');
+  tween(oG, G_WIDE, 1.25, easeInOut, 0, oG.draw);
+  Object.assign(nG, G_NARROW); nG.draw();
+  tween(nG, G_FINAL, 1.7, easeOutExpo, .12, nG.draw);
+  // 2. упаковка приближается и уходит
+  oP.classList.remove('is-cur'); oP.classList.add('is-out');
+  // 3. зелень разлетается (сначала сбросить задержки первого появления)
+  decor.forEach(o => o.fl.style.transitionDelay = (Math.abs(o.cx - CX) / 5000).toFixed(2) + 's');
+  hero.classList.add('scatter');
+  hero.classList.toggle('s-off', !SLIDES[n].bowl);
+  later(() => { nP.classList.add('is-cur'); }, 540);
+  later(() => { hero.classList.remove('scatter'); decor.forEach(o => o.fl.style.transitionDelay = (Math.abs(o.cx - CX) / 2600).toFixed(2) + 's'); }, 600);
+  later(() => {
+    oG.el.classList.remove('is-out'); nG.el.classList.remove('is-in');
+    Object.assign(oG, G_FINAL); oG.draw();
+    oP.classList.add('snap'); oP.classList.remove('is-out'); void oP.offsetWidth; oP.classList.remove('snap');
+    busy = false;
+  }, 1300);
+  cur = n; setDot(n); schedule();
+}
+
+/* ---------- сердечко ---------- */
+function drawHeart(delay){
+  const p1 = $('#hs1'), p2 = $('#hs2');
+  p1.removeAttribute('pathLength'); p2.removeAttribute('pathLength');
+  const raw1 = p1.getTotalLength(), raw2 = p2.getTotalLength();
+  p1.setAttribute('pathLength', 1); p2.setAttribute('pathLength', 1);
+  const T = 1.5, t1 = T * raw1 / (raw1 + raw2), t2 = T - t1;
+  p1.style.transition = `stroke-dashoffset ${t1}s cubic-bezier(.5,0,.9,.6) ${delay}s`;
+  p2.style.transition = `stroke-dashoffset ${t2}s cubic-bezier(.1,.4,.4,1) ${delay + t1}s`;
+  requestAnimationFrame(() => { p1.style.strokeDashoffset = 0; p2.style.strokeDashoffset = 0; });
+}
+
+/* ---------- старт после загрузки картинок первого экрана и шрифта ---------- */
+const imgs = $$('img', hero).concat($$('img', $('#hd')));
+const ready = Promise.all([document.fonts.ready, ...imgs.map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve())]);
+const timeout = new Promise(r => setTimeout(r, 4000));
+if (!RM) { Object.assign(geos[0], G_NARROW); geos[0].draw(); }
+Promise.race([ready, timeout]).then(() => {
+  requestAnimationFrame(() => {
+    document.documentElement.classList.add('ready');
+    hero.classList.add('go');
+    if (!RM) tween(geos[0], G_FINAL, 2.1, easeOutExpo, .2, geos[0].draw);   // треугольники раскрываются при загрузке
+    later(() => pks[0].classList.add('is-cur'), RM ? 0 : 650);
+    if (RM) { $$('.hs').forEach(p => p.style.strokeDashoffset = 0); } else drawHeart(1.9);
+    later(() => { started = true; setDot(0); schedule(); }, RM ? 0 : 1600);
+    if (SHOT) setTimeout(() => { window.__freeze(); document.title = 'FROZEN'; }, SHOT);
+  });
+});
+
+/* ---------- видимость первого экрана: автосмена только когда виден ---------- */
+let heroVisible = true;
+new IntersectionObserver(es => { heroVisible = es[0].isIntersecting; dots.forEach(d => d.classList.toggle('paused', !heroVisible)); }, { threshold: .25 }).observe(hero);
+
+/* ---------- мышь: пачка поворачивается за курсором, декор — с глубиной ---------- */
+let mx = 0, my = 0, sx = 0, sy = 0;
+hero.addEventListener('pointermove', e => {
+  const r = hero.getBoundingClientRect();
+  mx = ((e.clientX - r.left) / r.width - .5) * 2;
+  my = ((e.clientY - r.top) / r.height - .5) * 2;
+});
+hero.addEventListener('pointerleave', () => { mx = 0; my = 0; });
+const bowl = $('.bowl', hero);
+
+/* ---------- карточки новинок: лоскуты из данных ---------- */
+$$('.card').forEach((c, i) => {
+  const [w, h, e, v, b] = c.dataset.geo.split(',').map(Number);
+  const [bg, top, side] = c.dataset.pal.split('|').map(s => s.split(','));
+  $('.bg', c).style.background = bg[0];
+  const m = w / 2;
+  $('.bg', c).innerHTML = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs>
+    <linearGradient id="ct${i}" x1="0" y1="0" x2="0" y2="${v}" gradientUnits="userSpaceOnUse"><stop stop-color="${top[0]}"/><stop offset="1" stop-color="${top[1]}"/></linearGradient>
+    <linearGradient id="cs${i}" x1="0" y1="${e}" x2="0" y2="${b}" gradientUnits="userSpaceOnUse"><stop stop-color="${side[0]}"/><stop offset="1" stop-color="${side[1]}"/></linearGradient></defs>
+    <path class="pt p-t" d="M-20 -20H${w + 20}V${e - 20 * (v - e) / m}L${m} ${v}L-20 ${e - 20 * (v - e) / m}Z" fill="url(#ct${i})"/>
+    <path class="pt p-l" d="M-20 ${e - 20 * (v - e) / m}L${m} ${v}L-20 ${b + 20 * (b - v) / m}Z" fill="url(#cs${i})"/>
+    <path class="pt p-r" d="M${w + 20} ${e - 20 * (v - e) / m}L${m} ${v}L${w + 20} ${b + 20 * (b - v) / m}Z" fill="url(#cs${i})"/>
+  </svg>`;
+});
+
+/* ---------- пунктирные линии к тезисам: маршрут прорисовки по серединам штрихов ---------- */
+['1', '2', '3'].forEach(n => {
+  const d = $('#l' + n).getAttribute('d');
+  const pts = [...d.matchAll(/M\s*([\d.]+)[ ,]([\d.]+)/g)].map(m => [+m[1], +m[2]]).sort((a, b) => a[1] - b[1]);
+  $('#r' + n).setAttribute('d', 'M' + pts.map(p => p.join(' ')).join(' L'));
+  $('#r' + n).setAttribute('pathLength', 1);
+});
+const routeTiming = { r2: [.55, 0], r1: [1.15, .15], r3: [1.3, .15] };   // длительность, задержка
+function drawLines(){
+  for (const id in routeTiming) {
+    const [t, d] = routeTiming[id], p = $('#' + id);
+    p.style.transition = `stroke-dashoffset ${t}s cubic-bezier(.45,.05,.35,1) ${d}s`;
+    p.style.strokeDashoffset = 0;
+  }
+}
+
+/* ---------- появление по скроллу ---------- */
+const triggers = new Map();          // триггер → элементы, которые он запускает
+$$('.rv,[data-t]').forEach(el => {
+  const t = el.dataset.t ? $(el.dataset.t) : el;
+  if (!triggers.has(t)) triggers.set(t, []);
+  triggers.get(t).push(el);
+});
+$$('.mk').forEach(el => { const h = el.parentElement; if (!triggers.has(h)) triggers.set(h, []); });
+/* запуск по положению скролла (а не IntersectionObserver): так блоки выше экрана тоже
+   появляются, если страницу открыли сразу посередине или прыгнули по якорю */
+const pending = [];
+const measure = () => { pending.forEach(o => { const r = o.t.getBoundingClientRect(); o.top = (r.top + scrollY) / Z; }); };
+triggers.forEach((list, t) => pending.push({ t, list, top: 0 }));
+if (!triggers.has($('#lines'))) pending.push({ t: $('#lines'), list: [], top: 0 });
+measure(); addEventListener('resize', measure);
+function reveal(y){
+  const edge = y + innerHeight / Z * .86;           // элемент запускается, когда его верх прошёл 86 % высоты окна
+  for (let i = pending.length - 1; i >= 0; i--) {
+    const o = pending[i]; if (o.top > edge) continue;
+    o.t.classList.add('in'); o.list.forEach(el => el.classList.add('in'));
+    if (o.t.id === 'lines') drawLines();
+    pending.splice(i, 1);
+  }
+}
+if (RM) { $$('.rv,.mk,.lines').forEach(el => el.classList.add('in')); $$('.route').forEach(p => p.style.strokeDashoffset = 0); }
+
+/* ---------- параллакс ---------- */
+const pxs = $$('.px').map(el => ({ el, k: +el.dataset.k, rot: +(el.dataset.rot || 0), cy: +el.dataset.cy }));
+
+/* ---------- шапка: сжатие к центру по скроллу (как lightshiprv) ---------- */
+const bar = $('#hdBar'), hL = $('#hdL'), hR = $('#hdR'), logo = $('#hdLogo');
+let hp = 0;
+const SHIFT = 150; // на сколько px группы меню и плашка съезжают к центру
+
+function frame(t){
+  if (lenis) lenis.raf(t);
+  runTweens(performance.now());
+  const y = (lenis ? lenis.scroll : scrollY) / Z;   // скролл в px макета
+  if (pending.length) reveal(y);
+  // --- шапка
+  const target = 1 - Math.exp(-y / 140);           // 100 px ≈ 50 %, 300 px ≈ 88 %, 600 px ≈ 99 %
+  hp = RM ? (y > 40 ? 1 : 0) : lerp(hp, target, .16);
+  const s = hp * SHIFT;
+  bar.style.opacity = Math.min(1, hp * 2.2).toFixed(3);
+  bar.style.left = bar.style.right = (175 + s).toFixed(2) + 'px';
+  bar.style.top = (14 - 6 * hp).toFixed(2) + 'px';
+  const ty = (-6 * hp).toFixed(2);
+  hL.style.transform = `translate3d(${s.toFixed(2)}px,${ty}px,0)`;
+  hR.style.transform = `translate3d(${(-s).toFixed(2)}px,${ty}px,0)`;
+  logo.style.transform = `translate3d(0,${ty}px,0) scale(${(1 - .14 * hp).toFixed(4)})`;
+  if (!RM) {
+    // --- мышь на первом экране
+    sx = lerp(sx, mx, .06); sy = lerp(sy, my, .06);
+    geoWrap.style.transform = `translate3d(${(-sx * 7).toFixed(2)}px,${(-sy * 5).toFixed(2)}px,0)`;
+    const pm = `perspective(1300px) translate3d(${(sx * 12).toFixed(2)}px,${(sy * 8).toFixed(2)}px,0) rotateY(${(sx * 7).toFixed(2)}deg) rotateX(${(-sy * 4).toFixed(2)}deg)`;
+    pks.forEach(p => p.firstElementChild.style.transform = pm);
+    decor.forEach(o => o.el.style.transform = `translate3d(${(sx * 16 * o.d).toFixed(2)}px,${(sy * 11 * o.d).toFixed(2)}px,0)`);
+    bowl.style.transform = `translate3d(${(sx * 8).toFixed(2)}px,${(sy * 6).toFixed(2)}px,0)`;
+    // --- параллакс: смещение от центра окна, у каждой картинки своя скорость
+    const vc = y + innerHeight / Z / 2;
+    pxs.forEach(o => {
+      const off = Math.max(-420, Math.min(420, o.cy - vc));   // ход ограничен, чтобы картинки не уезжали в соседние блоки
+      o.el.style.transform = `translate3d(0,${(-off * o.k).toFixed(2)}px,0)` + (o.rot ? ` rotate(${(off * o.rot).toFixed(2)}deg)` : '');
+    });
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && started) schedule(); });
+})();
+</script>
+</body>
+</html>
