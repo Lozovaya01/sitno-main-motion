@@ -250,9 +250,12 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «Крылья»: точка схода поднимается, боковые треугольники приподнимаются вверх (скрипт),
-   лоскуты остаются сомкнутыми; упаковка немного крупнее и выше */
-.card.va:hover .pak{transform:translateY(-6px) scale(1.06)}
+/* ховер, вариант А «Пунктир»: внутри лоскутов по контуру прорисовывается белый пунктир (отступ 16 px от краёв,
+   как строчка на лоскутном шве) — прорисовка маской, как линии в блоке 2; лоскуты не двигаются; упаковка крупнее */
+.card .sti{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+.card .smr{fill:none;stroke:#fff;stroke-width:10;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset .6s cubic-bezier(.5,0,.75,0)}
+.card.va:hover .smr{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.45,.05,.35,1) var(--sd,0s)}
+.card.va:hover .pak{transform:translateY(-6px) scale(1.08)}
 /* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
 .card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
@@ -392,7 +395,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 <div class="sep"></div>
 <div class="lbl"><h3>Карточка новинки — наведение</h3><p>Два варианта анимации при наведении курсора</p></div>
 <div class="stage s3" id="s3">
-<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · ТРЕУГОЛЬНИКИ ПРИПОДНИМАЮТСЯ</span></div>
+<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · ПУНКТИР ПО КОНТУРУ</span></div>
 <div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б · ТРЕУГОЛЬНИКИ РАСКРЫВАЮТСЯ</span></div>
 <div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
      data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
@@ -589,6 +592,20 @@ function patchDraw(pT, pL, pR, o, w){
     pR.setAttribute('d', `M${w + B} ${tr}L${vx} ${vy}L${w + B} ${br}Z`);
   };
 }
+function insetPoly(P, d){
+  const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cy = P.reduce((a, p) => a + p[1], 0) / P.length;
+  const L = P.map((p, k) => {
+    const q = P[(k + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
+    let nx = -dy / len, ny = dx / len;
+    if (nx * (cx - p[0]) + ny * (cy - p[1]) < 0) { nx = -nx; ny = -ny; }
+    return [p[0] + nx * d, p[1] + ny * d, dx, dy];
+  });
+  return L.map((l, k) => {
+    const [x1, y1, dx1, dy1] = L[(k + L.length - 1) % L.length], [x2, y2, dx2, dy2] = l;
+    const t = ((x2 - x1) * dy2 - (y2 - y1) * dx2) / (dx1 * dy2 - dy1 * dx2);
+    return [x1 + dx1 * t, y1 + dy1 * t];
+  });
+}
 /* ---------- карточки новинок: лоскуты из данных ----------
    geo: w,h, e — где верхняя граница боковых треугольников встречает край, v — точка схода по y, b — нижняя граница */
 $$('.card').forEach((c, i) => {
@@ -604,10 +621,13 @@ $$('.card').forEach((c, i) => {
   const o = { e, b, vx: m, vy: v };
   const draw = patchDraw($('.p-t', c), $('.p-l', c), $('.p-r', c), o, w);
   draw();
-  if (c.classList.contains('va') && !RM) {
-    // вариант А: точка схода выше на 60 px, края боковых треугольников выше на 24 px — «крылья» поднимаются
-    c.addEventListener('pointerenter', () => tween(o, { e: e - 24, b: b - 24, vy: v - 60 }, 1, easeOutExpo, 0, draw));
-    c.addEventListener('pointerleave', () => tween(o, { e, b, vy: v }, .9, easeOutExpo, 0, draw));
+  if (c.classList.contains('va')) {
+    // вариант А: пунктир по контуру каждого цветного лоскута (верх, левый, правый), отступ 16 px внутрь
+    const shapes = [[[0, 0], [w, 0], [w, e], [m, v], [0, e]], [[0, e], [m, v], [0, b]], [[w, e], [w, b], [m, v]]];
+    const ds = shapes.map(P => 'M' + insetPoly(P, 16).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z');
+    $('.bg svg', c).insertAdjacentHTML('beforeend', `<defs><mask id="sm${i}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${w + 40}" height="${h + 40}">
+      ${ds.map((d, k) => `<path class="smr" pathLength="1" style="--sd:${[.1, 0, .2][k]}s" d="${d}"/>`).join('')}</mask></defs>
+      <g mask="url(#sm${i})">${ds.map(d => `<path class="sti" d="${d}"/>`).join('')}</g>`);
   }
   if (c.classList.contains('vb') && !RM) {
     // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
