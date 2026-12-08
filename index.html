@@ -250,9 +250,9 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «Швы»: между лоскутами проступают светлые швы-лучи — из точки схода расширяются к краям,
-   треугольники чуть меняют форму (скрипт); упаковка немного крупнее */
-.card.va:hover .pak{transform:translateY(-4px) scale(1.06)}
+/* ховер, вариант А «Крылья»: точка схода поднимается, боковые треугольники приподнимаются вверх (скрипт),
+   лоскуты остаются сомкнутыми; упаковка немного крупнее и выше */
+.card.va:hover .pak{transform:translateY(-6px) scale(1.06)}
 /* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
 .card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
@@ -392,7 +392,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 <div class="sep"></div>
 <div class="lbl"><h3>Карточка новинки — наведение</h3><p>Два варианта анимации при наведении курсора</p></div>
 <div class="stage s3" id="s3">
-<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · ШВЫ РАСКРЫВАЮТСЯ</span></div>
+<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · ТРЕУГОЛЬНИКИ ПРИПОДНИМАЮТСЯ</span></div>
 <div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б · ТРЕУГОЛЬНИКИ РАСКРЫВАЮТСЯ</span></div>
 <div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
      data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
@@ -605,23 +605,9 @@ $$('.card').forEach((c, i) => {
   const draw = patchDraw($('.p-t', c), $('.p-l', c), $('.p-r', c), o, w);
   draw();
   if (c.classList.contains('va') && !RM) {
-    // вариант А: 4 шва-клина по границам лоскутов — у точки схода 0, у края карточки o.sw px; рисуются поверх лоскутов
-    const B = 40, ns = 'http://www.w3.org/2000/svg';
-    const g = document.createElementNS(ns, 'g');
-    g.setAttribute('fill', '#FFF8EA');
-    const seams = [0, 1, 2, 3].map(() => g.appendChild(document.createElementNS(ns, 'path')));
-    $('.bg svg', c).appendChild(g);
-    o.sw = 0;
-    const drawAll = () => {
-      draw();
-      const { vx, vy } = o, kl = B / vx, kr = B / (w - vx), s2 = o.sw / 2;
-      const edge = [[-B, o.e - (vy - o.e) * kl], [w + B, o.e - (vy - o.e) * kr], [-B, o.b + (o.b - vy) * kl], [w + B, o.b + (o.b - vy) * kr]];
-      edge.forEach(([x, y], k) => seams[k].setAttribute('d', `M${vx} ${vy}L${x} ${y - s2}L${x} ${y + s2}Z`));
-    };
-    drawAll();
-    // наведение: швы до 18 px у края, верхние границы чуть выше, нижние чуть ниже, точка схода на 14 px ниже
-    c.addEventListener('pointerenter', () => tween(o, { sw: 18, e: e - 18, b: b + 18, vy: v + 14 }, 1, easeOutExpo, 0, drawAll));
-    c.addEventListener('pointerleave', () => tween(o, { sw: 0, e, b, vy: v }, .9, easeOutExpo, 0, drawAll));
+    // вариант А: точка схода выше на 60 px, края боковых треугольников выше на 24 px — «крылья» поднимаются
+    c.addEventListener('pointerenter', () => tween(o, { e: e - 24, b: b - 24, vy: v - 60 }, 1, easeOutExpo, 0, draw));
+    c.addEventListener('pointerleave', () => tween(o, { e, b, vy: v }, .9, easeOutExpo, 0, draw));
   }
   if (c.classList.contains('vb') && !RM) {
     // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
