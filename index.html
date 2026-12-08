@@ -114,7 +114,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .stage{position:relative;width:1920px}
 .s1{height:900px}
 .s2{height:1100px}
-.s3{height:820px}
+.s3{height:700px}
 .tail{height:260px}
 
 /* ============ ПЕРВЫЙ ЭКРАН ============ */
@@ -250,18 +250,10 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «Пунктир»: внутри боковых треугольников по контуру прорисовывается белый пунктир (отступ 16 px от краёв,
-   как строчка на лоскутном шве) — прорисовка маской, как линии в блоке 2; лоскуты не двигаются; упаковка крупнее */
-.card .sti{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
-.card .smr{fill:none;stroke:#fff;stroke-width:10;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset .6s cubic-bezier(.5,0,.75,0)}
-.card.va:hover .smr{stroke-dashoffset:0;transition:stroke-dashoffset 1.2s cubic-bezier(.45,.05,.35,1) var(--sd,0s)}
-.card.va:hover .pak{transform:translateY(-6px) scale(1.08)}
-/* вариант Б «Раскрытие»: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
+/* ховер карточки: боковые треугольники растут (форма твинится скриптом), упаковка крупнее и чуть выше */
 .card.vb:hover .pak{transform:translateY(-8px) scale(1.08)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
 .card:hover .tag img{transform:rotate(180deg)}
-.vlb{position:absolute;width:467px;text-align:center;white-space:nowrap}
-.vlb .k{display:block;font-family:PTN;font-weight:700;font-size:16px;line-height:16px;letter-spacing:1.92px;color:#9C8044}
 .cap{position:absolute;width:400px;margin-left:-200px;text-align:center;white-space:nowrap}
 .cap b{display:block;font-weight:600;font-size:18px;line-height:21.6px;color:var(--navy);transition:color .4s}
 .cap span{display:block;margin-top:8.4px;font-family:PTN;font-weight:700;font-size:12px;line-height:12px;letter-spacing:1.44px;color:#9C8044}
@@ -352,13 +344,13 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 <div class="stage s2" id="s2">
 
 <!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
-<!-- px — слой параллакса (data-k — скорость; data-cy — центр блока в сцене: когда он посередине окна, всё стоит как в макете), внутри rv — появление -->
-<div class="px" style="left:538px;top:52px;width:172px;height:193px;z-index:1" data-k=".13" data-rot=".007" data-cy="535">
+<!-- px — слой параллакса (data-k — скорость: >0 отстаёт от прокрутки, <0 обгоняет, у каждой картинки своя; data-cy — центр блока в сцене: когда он посередине окна, всё стоит как в макете), внутри rv — появление -->
+<div class="px" style="left:538px;top:52px;width:172px;height:193px;z-index:1" data-k="-.12" data-rot=".007" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.25s"><img src="s2_fus_l.webp" alt=""></div></div>
 <h2 class="big" id="big"><span class="mk" style="--d:0s"><span>С ЧИСТЫМ</span></span><span class="mk" style="--d:.12s"><span>СЕРДЦЕМ</span></span></h2>
-<div class="px" style="left:1214px;top:198px;width:262px;height:297px;z-index:3" data-k=".2" data-rot="-.008" data-cy="535">
+<div class="px" style="left:1214px;top:198px;width:262px;height:297px;z-index:3" data-k=".25" data-rot="-.008" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.4s"><img src="s2_fus_r.webp" alt=""></div></div>
-<div class="px" style="left:740px;top:316px;width:118px;height:104px;z-index:3" data-k=".14" data-cy="535">
+<div class="px" style="left:740px;top:316px;width:118px;height:104px;z-index:3" data-k=".04" data-cy="535">
   <div class="rv pop" data-t="#big" style="--d:.5s"><img src="s2_tomato.webp" alt="" style="object-fit:cover;filter:drop-shadow(0 10px 16px rgba(115,51,13,.22))"></div></div>
 <p class="sub rv" data-t="#big" style="--d:.55s" id="sub">от семейного завтрака<br>до тёплого ужина в кругу близких</p>
 
@@ -380,7 +372,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 
 <div class="px" style="left:531px;top:555px;width:196px;height:433px" data-k=".12" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:1.2s"><img src="s2_kolos.webp" alt=""></div></div>
-<div class="px" style="left:838px;top:602px;width:336px;height:178px" data-k=".05" data-cy="535">
+<div class="px" style="left:838px;top:602px;width:336px;height:178px" data-k="-.05" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:.5s"><img src="s2_banka.webp" alt=""></div></div>
 <div class="px" style="left:1345px;top:640px;width:222px;height:170px" data-k=".2" data-cy="535">
   <div class="rv lg" data-t="#lines" style="--d:1.35s"><img src="s2_oves.webp" alt=""></div></div>
@@ -393,24 +385,15 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </div>
 
 <div class="sep"></div>
-<div class="lbl"><h3>Карточка новинки — наведение</h3><p>Два варианта анимации при наведении курсора</p></div>
+<div class="lbl"><h3>Карточка новинки — наведение</h3><p>При наведении боковые треугольники раскрываются, упаковка увеличивается</p></div>
 <div class="stage s3" id="s3">
-<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А · ПУНКТИР ПО КОНТУРУ</span></div>
-<div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б · ТРЕУГОЛЬНИКИ РАСКРЫВАЮТСЯ</span></div>
-<div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
+<div class="card c vb rv lg" style="left:726.5px;top:0;width:467px;height:575px;--d:.05s"
      data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
     <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
     <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
 </div>
-<div class="card c vb rv lg" style="left:1020px;top:76px;width:467px;height:575px;--d:.2s"
-     data-geo="467,575,163,288,393" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
-  <div class="box"><div class="bg"></div>
-    <div class="pak" style="left:119px;top:108px;width:229px;height:372px"><img src="nov_pasta.webp" alt="Паста из твёрдой пшеницы"></div>
-    <div class="tag" style="top:18px"><img src="nov_romb.svg" alt="">НОВИНКА</div></div>
-</div>
-<div class="cap rv" style="left:666.5px;top:667px;--d:.3s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
-<div class="cap rv" style="left:1253.5px;top:667px;--d:.4s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
+<div class="cap rv" style="left:960px;top:591px;--d:.25s"><b>Паста из твёрдой пшеницы</b><span>ВЫСШИЙ СОРТ · 400 Г</span></div>
 </div>
 <div class="tail"></div>
 
@@ -592,20 +575,6 @@ function patchDraw(pT, pL, pR, o, w){
     pR.setAttribute('d', `M${w + B} ${tr}L${vx} ${vy}L${w + B} ${br}Z`);
   };
 }
-function insetPoly(P, d){
-  const cx = P.reduce((a, p) => a + p[0], 0) / P.length, cy = P.reduce((a, p) => a + p[1], 0) / P.length;
-  const L = P.map((p, k) => {
-    const q = P[(k + 1) % P.length], dx = q[0] - p[0], dy = q[1] - p[1], len = Math.hypot(dx, dy);
-    let nx = -dy / len, ny = dx / len;
-    if (nx * (cx - p[0]) + ny * (cy - p[1]) < 0) { nx = -nx; ny = -ny; }
-    return [p[0] + nx * d, p[1] + ny * d, dx, dy];
-  });
-  return L.map((l, k) => {
-    const [x1, y1, dx1, dy1] = L[(k + L.length - 1) % L.length], [x2, y2, dx2, dy2] = l;
-    const t = ((x2 - x1) * dy2 - (y2 - y1) * dx2) / (dx1 * dy2 - dy1 * dx2);
-    return [x1 + dx1 * t, y1 + dy1 * t];
-  });
-}
 /* ---------- карточки новинок: лоскуты из данных ----------
    geo: w,h, e — где верхняя граница боковых треугольников встречает край, v — точка схода по y, b — нижняя граница */
 $$('.card').forEach((c, i) => {
@@ -621,14 +590,6 @@ $$('.card').forEach((c, i) => {
   const o = { e, b, vx: m, vy: v };
   const draw = patchDraw($('.p-t', c), $('.p-l', c), $('.p-r', c), o, w);
   draw();
-  if (c.classList.contains('va')) {
-    // вариант А: пунктир по контуру двух боковых треугольников, отступ 16 px внутрь
-    const shapes = [[[0, e], [m, v], [0, b]], [[w, e], [w, b], [m, v]]];
-    const ds = shapes.map(P => 'M' + insetPoly(P, 16).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z');
-    $('.bg svg', c).insertAdjacentHTML('beforeend', `<defs><mask id="sm${i}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${w + 40}" height="${h + 40}">
-      ${ds.map((d, k) => `<path class="smr" pathLength="1" style="--sd:${k * .12}s" d="${d}"/>`).join('')}</mask></defs>
-      <g mask="url(#sm${i})">${ds.map(d => `<path class="sti" d="${d}"/>`).join('')}</g>`);
-  }
   if (c.classList.contains('vb') && !RM) {
     // боковые треугольники раскрываются шире: точки на краю уходят на 62 px вверх и вниз
     c.addEventListener('pointerenter', () => tween(o, { e: e - 62, b: b + 62 }, 1, easeOutExpo, 0, draw));
