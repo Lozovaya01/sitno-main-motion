@@ -250,7 +250,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .tag{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:7px;padding:6px 14px 6px 12px;border-radius:30px;background:#fff;
   font-family:PTN;font-weight:700;font-size:14px;line-height:17px;letter-spacing:.84px;color:var(--navy);white-space:nowrap;transition:transform .7s var(--ease-out)}
 .tag img{width:9px;height:12px;transition:transform .7s var(--ease-out)}
-/* ховер, вариант А «Пунктир»: внутри лоскутов по контуру прорисовывается белый пунктир (отступ 16 px от краёв,
+/* ховер, вариант А «Пунктир»: внутри боковых треугольников по контуру прорисовывается белый пунктир (отступ 16 px от краёв,
    как строчка на лоскутном шве) — прорисовка маской, как линии в блоке 2; лоскуты не двигаются; упаковка крупнее */
 .card .sti{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:7 7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .card .smr{fill:none;stroke:#fff;stroke-width:10;stroke-linejoin:round;stroke-dasharray:1 2;stroke-dashoffset:1.01;transition:stroke-dashoffset .6s cubic-bezier(.5,0,.75,0)}
@@ -622,11 +622,11 @@ $$('.card').forEach((c, i) => {
   const draw = patchDraw($('.p-t', c), $('.p-l', c), $('.p-r', c), o, w);
   draw();
   if (c.classList.contains('va')) {
-    // вариант А: пунктир по контуру каждого цветного лоскута (верх, левый, правый), отступ 16 px внутрь
-    const shapes = [[[0, 0], [w, 0], [w, e], [m, v], [0, e]], [[0, e], [m, v], [0, b]], [[w, e], [w, b], [m, v]]];
+    // вариант А: пунктир по контуру двух боковых треугольников, отступ 16 px внутрь
+    const shapes = [[[0, e], [m, v], [0, b]], [[w, e], [w, b], [m, v]]];
     const ds = shapes.map(P => 'M' + insetPoly(P, 16).map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L') + 'Z');
     $('.bg svg', c).insertAdjacentHTML('beforeend', `<defs><mask id="sm${i}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="${w + 40}" height="${h + 40}">
-      ${ds.map((d, k) => `<path class="smr" pathLength="1" style="--sd:${[.1, 0, .2][k]}s" d="${d}"/>`).join('')}</mask></defs>
+      ${ds.map((d, k) => `<path class="smr" pathLength="1" style="--sd:${k * .12}s" d="${d}"/>`).join('')}</mask></defs>
       <g mask="url(#sm${i})">${ds.map(d => `<path class="sti" d="${d}"/>`).join('')}</g>`);
   }
   if (c.classList.contains('vb') && !RM) {
