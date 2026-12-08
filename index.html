@@ -106,11 +106,10 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .in .mk>span,.mk.in>span{transform:none}
 
 /* ============ БЛОКИ-ДЕМО: подпись + сцена ============ */
-.lbl{width:1920px;padding:72px 195px 30px;display:flex;align-items:baseline;gap:22px;border-top:1px solid rgba(11,45,107,.1)}
-.lbl.first{padding-top:34px;border-top:0}
-.lbl .n{font-family:PTN;font-weight:700;font-size:14px;letter-spacing:1.68px;color:#9C8044;white-space:nowrap}
-.lbl h3{font-weight:500;font-size:28px;line-height:32px;color:var(--navy);white-space:nowrap}
-.lbl p{margin-left:auto;font-size:16px;line-height:20px;color:rgba(11,45,107,.6);text-align:right}
+.sep{width:1920px;height:96px;background:#EEF1F6}
+.lbl{width:1920px;padding:80px 195px 56px}
+.lbl.first{padding-top:64px}
+.lbl h3{font-family:TTX;font-weight:600;font-size:56px;line-height:62px;letter-spacing:-1.2px;color:var(--blue);white-space:nowrap}
 .stage{position:relative;width:1920px}
 .s1{height:900px}
 .s2{height:1100px}
@@ -260,8 +259,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 .card:hover .tag{transform:translateX(-50%) translateY(-2px)}
 .card:hover .tag img{transform:rotate(180deg)}
 .vlb{position:absolute;width:467px;text-align:center;white-space:nowrap}
-.vlb .k{display:block;font-family:PTN;font-weight:700;font-size:13px;line-height:13px;letter-spacing:1.56px;color:#9C8044}
-.vlb .d{display:block;margin-top:9px;font-size:16px;line-height:20px;color:rgba(11,45,107,.6)}
+.vlb .k{display:block;font-family:PTN;font-weight:700;font-size:16px;line-height:16px;letter-spacing:1.92px;color:#9C8044}
 .cap{position:absolute;width:400px;margin-left:-200px;text-align:center;white-space:nowrap}
 .cap b{display:block;font-weight:600;font-size:18px;line-height:21.6px;color:var(--navy);transition:color .4s}
 .cap span{display:block;margin-top:8.4px;font-family:PTN;font-weight:700;font-size:12px;line-height:12px;letter-spacing:1.44px;color:#9C8044}
@@ -278,7 +276,7 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 
 <main>
 
-<div class="lbl first"><span class="n">БЛОК 1</span><h3>Шапка и первый экран</h3><p>Прокрутите — шапка собирается к центру. Баннеры сменяются сами, точки внизу переключают</p></div>
+<div class="lbl first"><h3>Шапка и первый экран</h3></div>
 <div class="stage s1" id="s1">
 <!-- шапка: липкая внутри блока 1 -->
 <header class="hd" id="hd">
@@ -347,7 +345,8 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 </section>
 </div>
 
-<div class="lbl"><span class="n">БЛОК 2</span><h3>С чистым сердцем</h3><p>Картинки движутся с разной скоростью при прокрутке</p></div>
+<div class="sep"></div>
+<div class="lbl"><h3>С чистым сердцем</h3></div>
 <div class="stage s2" id="s2">
 
 <!-- ================= С ЧИСТЫМ СЕРДЦЕМ ================= -->
@@ -391,10 +390,11 @@ html:not(.ready) .hd-in{opacity:0;transform:translateY(-14px)}
 
 </div>
 
-<div class="lbl"><span class="n">БЛОК 3</span><h3>Карточка новинки — наведение</h3><p>Два варианта: наведите курсор на каждую карточку</p></div>
+<div class="sep"></div>
+<div class="lbl"><h3>Карточка новинки — наведение</h3></div>
 <div class="stage s3" id="s3">
-<div class="vlb" style="left:433px;top:0"><span class="k">ВАРИАНТ А · НАЕЗД</span><span class="d">Лоскуты и упаковка приближаются вместе</span></div>
-<div class="vlb" style="left:1020px;top:0"><span class="k">ВАРИАНТ Б · РАСКРЫТИЕ</span><span class="d">Боковые треугольники растут, упаковка крупнее</span></div>
+<div class="vlb" style="left:433px;top:36px"><span class="k">ВАРИАНТ А</span></div>
+<div class="vlb" style="left:1020px;top:36px"><span class="k">ВАРИАНТ Б</span></div>
 <div class="card c va rv lg" style="left:433px;top:76px;width:467px;height:575px;--d:.05s"
      data-geo="467,575,163,288,393" data-zo="450" data-pal="#feedc7|#FFE26D,#FCD64D|#FE9E60,#FC7E41">
   <div class="box"><div class="bg"></div>
